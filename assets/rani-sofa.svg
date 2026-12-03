@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <!-- Sofa ruang tamu -->
+  <rect x="24" y="92" width="192" height="54" rx="18" fill="#1D4ED8"/>
+  <rect x="16" y="106" width="24" height="40" rx="10" fill="#1E40AF"/>
+  <rect x="200" y="106" width="24" height="40" rx="10" fill="#1E40AF"/>
+  <rect x="38" y="128" width="164" height="18" rx="8" fill="#2563EB"/>
+  <!-- Rani duduk di sofa -->
+  <path d="M90 132C90 104 104 92 124 92C144 92 158 104 158 132H90Z" fill="#FACC15"/>
+  <circle cx="124" cy="64" r="24" fill="#FED7AA"/>
+  <path d="M98 62C100 36 148 36 150 62V80C150 86 144 90 138 90H110C104 90 98 86 98 80V62Z" fill="#1E293B"/>
+  <circle cx="124" cy="66" r="22" fill="#FED7AA"/>
+  <path d="M102 60C106 44 142 44 146 60C136 54 112 54 102 60Z" fill="#1E293B"/>
+  <circle cx="116" cy="66" r="2.8" fill="#0F172A"/>
+  <circle cx="132" cy="66" r="2.8" fill="#0F172A"/>
+  <path d="M118 75C121 79 127 79 130 75" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- HP di tangan Rani -->
+  <rect x="74" y="84" width="22" height="36" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2"/>
+  <rect x="78" y="89" width="14" height="22" rx="2" fill="#60A5FA" opacity="0.45"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" fill="none">
+  <circle cx="90" cy="108" r="72" fill="#7F1D1D" opacity="0.4"/>
+  <!-- Rambut belakang -->
+  <path d="M48 76C48 44 132 44 132 76V116C132 124 124 130 116 130H64C56 130 48 124 48 116V76Z" fill="#1E293B"/>
+  <!-- Badan -->
+  <path d="M44 186C44 152 64 136 90 136C116 136 136 152 136 186H44Z" fill="#FACC15"/>
+  <path d="M44 186C44 156 56 142 72 138L78 186H44Z" fill="#2563EB"/>
+  <path d="M136 186C136 156 124 142 108 138L102 186H136Z" fill="#2563EB"/>
+  <rect x="80" y="120" width="20" height="22" rx="10" fill="#FDBA74"/>
+  <!-- Wajah -->
+  <circle cx="90" cy="88" r="36" fill="#FED7AA"/>
+  <path d="M54 82C58 55 118 50 126 82C112 72 95 68 78 72C66 75 58 78 54 82Z" fill="#1E293B"/>
+  <!-- Alis khawatir -->
+  <path d="M68 77L81 81" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M112 77L99 81" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+  <!-- Mata terkejut -->
+  <circle cx="76" cy="88" r="4.2" fill="#0F172A"/>
+  <circle cx="104" cy="88" r="4.2" fill="#0F172A"/>
+  <!-- Mulut cemas -->
+  <path d="M80 106C84 100 96 100 100 106" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Tetesan keringat -->
+  <path d="M126 70C126 70 133 80 133 85C133 88.8 129.8 92 126 92C122.2 92 119 88.8 119 85C119 80 126 70 126 70Z" fill="#38BDF8"/>
+</svg>

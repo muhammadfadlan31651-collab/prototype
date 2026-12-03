@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" fill="none">
+  <!-- Orang lewat (figuran) dengan bagian terpisah untuk berjalan dan memotret -->
+  <g class="part-legs">
+    <rect x="134" y="138" width="14" height="30" rx="7" fill="#0F172A"/>
+    <rect x="158" y="138" width="14" height="30" rx="7" fill="#0F172A"/>
+  </g>
+  <g class="part-body">
+    <path d="M122 146C124 114 138 102 154 102C170 102 184 114 186 146H122Z" fill="#475569"/>
+  </g>
+  <g class="part-head">
+    <circle cx="154" cy="76" r="22" fill="#FDBA74"/>
+    <path d="M132 72C136 52 172 52 176 72C164 64 144 64 132 72Z" fill="#0F172A"/>
+    <circle cx="146" cy="76" r="2.8" fill="#0F172A"/>
+    <circle cx="162" cy="76" r="2.8" fill="#0F172A"/>
+  </g>
+  <g class="part-camera-arm">
+    <rect x="102" y="90" width="26" height="12" rx="6" fill="#64748B"/>
+    <rect x="86" y="76" width="18" height="30" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="95" cy="85" r="3" fill="#FACC15"/>
+  </g>
+</svg>

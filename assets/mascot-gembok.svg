@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150" fill="none">
+  <!-- Maskot Pak Gembok: perisai/gembok lucu dengan outline tebal -->
+  <path d="M44 54V36C44 20 96 20 96 36V54" stroke="#2B2D42" stroke-width="14" stroke-linecap="round"/>
+  <path d="M44 54V36C44 20 96 20 96 36V54" stroke="#FFF6E5" stroke-width="6" stroke-linecap="round"/>
+  <path d="M22 52C22 44 118 44 118 52V88C118 118 70 138 70 138C70 138 22 118 22 88V52Z" fill="#FFC93C" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 58H108V85C108 107 70 124 70 124C70 124 32 107 32 85V58Z" fill="#FFE082"/>
+  <!-- Mata & senyum Pak Gembok -->
+  <circle cx="53" cy="80" r="7" fill="#2B2D42"/>
+  <circle cx="87" cy="80" r="7" fill="#2B2D42"/>
+  <circle cx="55" cy="77.5" r="2.5" fill="#FFFFFF"/>
+  <circle cx="89" cy="77.5" r="2.5" fill="#FFFFFF"/>
+  <ellipse cx="43" cy="91" rx="6" ry="3.5" fill="#FF6B6B" opacity="0.5"/>
+  <ellipse cx="97" cy="91" rx="6" ry="3.5" fill="#FF6B6B" opacity="0.5"/>
+  <path d="M58 96C64 104 76 104 82 96" stroke="#2B2D42" stroke-width="4" stroke-linecap="round"/>
+</svg>

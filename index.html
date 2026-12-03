@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaga Data!  Game Edukasi </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Panggung desktop terang hangat -->
+  <main class="desktop-stage">
+    <div class="game-viewport" id="gameViewport" role="application" aria-label="Game Edukasi Jaga Data">
+      <!-- Kilatan merah saat salah -->
+      <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
+      <!-- Lapisan confetti & bintang saat benar -->
+      <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+      <!-- HUD ringkas melayang di bagian atas -->
+      <header class="top-hud">
+        <!-- 4 ikon perisai Skor Privasi -->
+        <div class="shields-row" id="shieldsRow" aria-label="Skor Privasi 4 perisai">
+          <span class="shield-pip active" data-shield="0" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
+              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="shield-pip active" data-shield="1" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
+              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="shield-pip active" data-shield="2" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
+              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="shield-pip active" data-shield="3" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
+              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="hud-right">
+          <div class="coin-pill" id="coinPill" aria-label="Jumlah koin">
+            <span class="coin-icon" aria-hidden="true">🪙</span>
+            <strong id="coinCount">0</strong>
+          </div>
+          <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
+        </div>
+      </header>
+
+      <!-- ================= ADEGAN 0: PAKET DATANG (FULL-BLEED) ================= -->
+      <section class="scene active" id="scene-0">
+        <!-- Latar depan rumah lengkap: langit, awan, matahari, atap, pintu, pagar, tanaman, jalan -->
+        <div class="scenery-house" aria-hidden="true">
+          <div class="sun-orb"></div>
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+
+          <div class="house-wall">
+            <div class="house-roof"></div>
+            <div class="house-window">
+              <div class="window-pane"></div>
+              <div class="window-pane"></div>
+            </div>
+            <div class="house-door">
+              <div class="door-panel"></div>
+              <div class="door-knob"></div>
+            </div>
+          </div>
+
+          <div class="fence-row">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="bush bush-left"></div>
+          <div class="bush bush-right"></div>
+          <div class="lawn-ground"></div>
+          <div class="walkway-path"></div>
+        </div>
+
+        <!-- Logo judul ceria mengambang di langit -->
+        <div class="game-logo-banner">
+          <span>JAGA DATA!</span>
+        </div>
+
+        <!-- Maskot Pak Gembok menyapa singkat -->
+        <div class="mascot-corner" id="mascot0">
+          <div class="svg-rig mascot-rig" data-asset="assets/mascot-gembok.svg"></div>
+          <div class="comic-bubble bubble-mascot">
+            <p>Hai! Yuk bantu Rani jaga data!</p>
+          </div>
+        </div>
+
+        <!-- Efek onomatope besar -->
+        <div class="onomatopoeia ono-tok" id="onoTok" aria-hidden="true">TOK TOK!</div>
+
+        <!-- Gelembung bicara komik Kurir (maks 2 baris) -->
+        <div class="comic-bubble bubble-kurir" id="bubbleKurir">
+          <p id="textKurir"></p>
+        </div>
+
+        <!-- Karakter besar ±45% tinggi layar -->
+        <div class="actors-stage-0">
+          <div class="svg-rig actor-kurir" id="rigKurir0" data-asset="assets/kurir-cartoon.svg"></div>
+          <div class="svg-rig actor-rani expr-mode-happy" id="rigRani0" data-asset="assets/rani-cartoon.svg"></div>
+        </div>
+
+        <!-- Tombol 3D besar bulat di bawah -->
+        <div class="bottom-controls">
+          <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
+            <span>📦</span>
+            <span>Terima Paket!</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= ADEGAN 1: RESI PAKET (FULL-BLEED) ================= -->
+      <section class="scene" id="scene-1">
+        <!-- Latar halaman depan rumah lengkap + tong sampah -->
+        <div class="scenery-yard" aria-hidden="true">
+          <div class="sun-orb small-sun"></div>
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-3"></div>
+          <div class="yard-house-side">
+            <div class="yard-roof"></div>
+            <div class="yard-window"></div>
+          </div>
+          <div class="fence-row">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="bush bush-left"></div>
+          <div class="flower-pot">🌷</div>
+          <div class="lawn-ground"></div>
+          <div class="walkway-path"></div>
+        </div>
+
+        <!-- Maskot Pak Gembok beri petunjuk 2 baris -->
+        <div class="mascot-top-hint" id="mascot1">
+          <div class="svg-rig mascot-rig-sm" data-asset="assets/mascot-gembok.svg"></div>
+          <div class="comic-bubble bubble-hint">
+            <p>Ketuk resi biar aman, atau pilih aksimu!</p>
+          </div>
+        </div>
+
+        <!-- Efek onomatope aksi ("SREEET!", "TING!", "CEKREK!") -->
+        <div class="onomatopoeia ono-action" id="onoAction1" aria-hidden="true">SREEET!</div>
+
+        <!-- Gelembung bicara Rani -->
+        <div class="comic-bubble bubble-rani" id="bubbleRani1">
+          <p id="textRani1">Resi ini masih nempel di dus!</p>
+        </div>
+
+        <!-- Karakter Rani besar (±45% tinggi layar) + Tong Sampah + Figuran -->
+        <div class="actors-stage-1">
+          <div class="svg-rig actor-rani-big expr-mode-confused" id="rigRani1" data-asset="assets/rani-cartoon.svg"></div>
+
+          <!-- Tong sampah kartun -->
+          <div class="cartoon-trash" id="cartoonTrash" aria-hidden="true">
+            <svg viewBox="0 0 90 110" fill="none">
+              <rect x="14" y="26" width="62" height="74" rx="12" fill="#8ED1FC" stroke="#2B2D42" stroke-width="4.5"/>
+              <rect x="8" y="16" width="74" height="14" rx="7" fill="#FFC93C" stroke="#2B2D42" stroke-width="4.5"/>
+              <rect x="34" y="7" width="22" height="10" rx="5" fill="#FFC93C" stroke="#2B2D42" stroke-width="4"/>
+              <line x1="30" y1="42" x2="30" y2="84" stroke="#2B2D42" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="45" y1="42" x2="45" y2="84" stroke="#2B2D42" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="60" y1="42" x2="60" y2="84" stroke="#2B2D42" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- Figuran orang lewat (muncul saat dus dibuang utuh) -->
+          <div class="svg-rig actor-figuran hidden" id="rigFiguran1" data-asset="assets/figuran-cartoon.svg"></div>
+        </div>
+
+        <!-- Dus terbuka & objek Resi yang bisa langsung diketuk (efek berkilau) -->
+        <div class="parcel-foreground" id="parcelBox1">
+          <div class="box-flaps" aria-hidden="true"></div>
+          <button type="button" class="tappable-resi pulsing" id="tappableResi" aria-label="Ketuk resi untuk menyensor">
+            <div class="resi-top-strip">
+              <span>RESI PAKET</span>
+              <span class="contoh-pill">CONTOH</span>
+            </div>
+            <div class="resi-data-rows">
+              <div><strong>Budi Santoso</strong></div>
+              <div>Jl. Contoh No. 12 Medan</div>
+              <div>0812-XXXX-1234</div>
+            </div>
+            <!-- Coretan spidol hitam & stiker RAHASIA saat diketuk -->
+            <div class="marker-censor hidden" id="markerCensor" aria-hidden="true">
+              <span class="marker-line m1"></span>
+              <span class="marker-line m2"></span>
+              <span class="marker-line m3"></span>
+              <span class="rahasia-sticker">RAHASIA!</span>
+            </div>
+            <!-- Efek sobekan jadi dua -->
+            <div class="resi-torn-fx hidden" id="resiTornFx" aria-hidden="true">
+              <span class="torn-l">RESI</span>
+              <span class="torn-r">SOBEK!</span>
+            </div>
+          </button>
+          <span class="tap-sparkle" id="tapSparkle" aria-hidden="true">✨ Ketuk resi!</span>
+        </div>
+
+        <!-- Maksimal 3 pilihan tombol 3D dengan ikon -->
+        <div class="bottom-controls choice-grid" id="scene1Controls">
+          <button type="button" class="btn-3d btn-mint" data-action="shred">
+            <span>✂️</span>
+            <span>Sobek &amp; Buang</span>
+          </button>
+          <button type="button" class="btn-3d btn-yellow" data-action="throw">
+            <span>🗑️</span>
+            <span>Buang Dus Utuh</span>
+          </button>
+          <button type="button" class="btn-3d btn-coral" data-action="post">
+            <span>📸</span>
+            <span>Posting Foto</span>
+          </button>
+        </div>
+
+        <!-- Kartu feedback singkat setelah aksi (muncul di bawah) -->
+        <div class="feedback-banner hidden" id="feedbackBanner1">
+          <div class="fb-text">
+            <strong id="fbTitle1">Hebat!</strong>
+            <p id="fbDesc1">Resi aman tidak bisa dibaca orang lain.</p>
+          </div>
+          <button type="button" class="btn-3d btn-yellow btn-sm" id="btnRetryScene1">
+            <span>🔄</span>
+            <span>Ulangi</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tombol navigasi demo ringkas di luar layar -->
+    <aside class="demo-dock" aria-label="Pilih Adegan">
+      <button type="button" class="demo-chip" id="jump0">Adegan 0</button>
+      <button type="button" class="demo-chip" id="jump1">Adegan 1</button>
+      <button type="button" class="demo-chip" id="resetAll">Reset</button>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

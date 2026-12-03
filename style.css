@@ -1,0 +1,1074 @@
+/* Reset dasar & font bulat tebal Fredoka / Baloo 2 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --sky: #8ed1fc;
+  --yellow: #ffc93c;
+  --mint: #3ddc97;
+  --coral: #ff6b6b;
+  --cream: #fff6e5;
+  --ink: #2b2d42;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: "Baloo 2", "Fredoka", sans-serif;
+  --font-body: "Fredoka", "Baloo 2", sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: linear-gradient(180deg, #dcf1ff 0%, var(--cream) 100%);
+  min-height: 100vh;
+}
+
+/* Panggung desktop terang, bingkai tipis di tengah */
+.desktop-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  gap: 10px;
+}
+
+.game-viewport {
+  width: 390px;
+  height: 844px;
+  background: var(--sky);
+  border-radius: 34px;
+  border: 4px solid var(--ink);
+  box-shadow: 0 18px 0 rgba(43, 45, 66, 0.14), 0 24px 48px rgba(43, 45, 66, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Kilatan merah & getar layar saat salah */
+.red-flash-layer {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 107, 107, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.red-flash-layer.flash {
+  animation: redFlashAnim 0.55s ease-out;
+}
+
+@keyframes redFlashAnim {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.game-viewport.screen-shake {
+  animation: viewportShake 0.45s ease-in-out;
+}
+
+@keyframes viewportShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+/* Lapisan confetti & bintang */
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 48;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  font-size: 18px;
+  animation: confettiFall 1.3s var(--ease-smooth) forwards;
+}
+
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(-20px) scale(0.6) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(280px) scale(1.1) rotate(240deg); }
+}
+
+/* ================= HUD RINGKAS MELAYANG DI ATAS ================= */
+.top-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shields-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 246, 229, 0.92);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 10px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.shield-pip {
+  width: 24px;
+  height: 27px;
+  display: inline-flex;
+  transition: transform 0.35s var(--ease-bounce), opacity 0.35s ease;
+}
+
+.shield-pip svg {
+  width: 100%;
+  height: 100%;
+}
+
+.shield-pip.broken {
+  opacity: 0.25;
+  transform: scale(0.8) rotate(-14deg);
+  filter: grayscale(1);
+}
+
+.shield-pip.cracking {
+  animation: shieldBreak 0.55s ease forwards;
+}
+
+@keyframes shieldBreak {
+  0% { transform: scale(1.25); }
+  40% { transform: scale(0.85) rotate(18deg); }
+  100% { opacity: 0.25; transform: scale(0.8) rotate(-14deg); filter: grayscale(1); }
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.coin-pill.jump .coin-icon {
+  display: inline-block;
+  animation: coinJump 0.55s var(--ease-bounce);
+}
+
+@keyframes coinJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.3); }
+}
+
+.skip-pill {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skip-pill:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ================= ADEGAN FULL-BLEED ================= */
+.scene {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+}
+
+.scene.active {
+  display: block;
+  animation: scenePopIn 0.45s var(--ease-smooth);
+}
+
+@keyframes scenePopIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ================= LATAR DEPAN RUMAH & HALAMAN (FULL-BLEED) ================= */
+.scenery-house,
+.scenery-yard {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--sky) 0%, #c8ecff 60%, var(--mint) 60%);
+  pointer-events: none;
+}
+
+.sun-orb {
+  position: absolute;
+  top: 58px;
+  right: 26px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3.5px solid var(--ink);
+  box-shadow: 0 0 0 8px rgba(255, 201, 60, 0.35);
+}
+
+.sun-orb.small-sun {
+  width: 48px;
+  height: 48px;
+  top: 62px;
+  left: 22px;
+  right: auto;
+}
+
+.cloud {
+  position: absolute;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  height: 30px;
+}
+
+.cloud::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 14px;
+  width: 28px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  border-top: 3px solid var(--ink);
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+}
+
+.cloud-1 {
+  width: 78px;
+  top: 84px;
+  left: 24px;
+  animation: cloudDrift 7s ease-in-out infinite alternate;
+}
+
+.cloud-2 {
+  width: 68px;
+  top: 122px;
+  right: 88px;
+  animation: cloudDrift 8s ease-in-out infinite alternate-reverse;
+}
+
+.cloud-3 {
+  width: 72px;
+  top: 78px;
+  right: 28px;
+  animation: cloudDrift 7s ease-in-out infinite alternate;
+}
+
+@keyframes cloudDrift {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(10px); }
+}
+
+/* Rumah di Adegan 0 */
+.house-wall {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 158px;
+  height: 335px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 18px 18px 0 0;
+}
+
+.house-roof {
+  position: absolute;
+  top: -48px;
+  left: -14px;
+  right: -14px;
+  height: 54px;
+  background: var(--coral);
+  border: 4px solid var(--ink);
+  border-radius: 24px 24px 8px 8px;
+}
+
+.house-door {
+  position: absolute;
+  left: 34px;
+  bottom: 0;
+  width: 112px;
+  height: 215px;
+  background: #f4a261;
+  border: 4px solid var(--ink);
+  border-bottom: none;
+  border-radius: 56px 56px 0 0;
+}
+
+.door-panel {
+  position: absolute;
+  inset: 18px 14px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 42px 42px 8px 8px;
+  background: #f8b47c;
+}
+
+.door-knob {
+  position: absolute;
+  right: 18px;
+  top: 112px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+}
+
+.house-window {
+  position: absolute;
+  right: 32px;
+  top: 58px;
+  width: 96px;
+  height: 82px;
+  background: var(--sky);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+}
+
+.window-pane {
+  background: #d8f3ff;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+}
+
+/* Sisi rumah di Adegan 1 */
+.yard-house-side {
+  position: absolute;
+  left: -10px;
+  top: 150px;
+  width: 190px;
+  height: 315px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 0 18px 0 0;
+}
+
+.yard-roof {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  right: -12px;
+  height: 44px;
+  background: var(--coral);
+  border: 4px solid var(--ink);
+  border-radius: 0 22px 6px 0;
+}
+
+.yard-window {
+  position: absolute;
+  left: 34px;
+  top: 54px;
+  width: 78px;
+  height: 68px;
+  background: var(--sky);
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+}
+
+/* Pagar, semak tanaman, rumput, dan jalan */
+.fence-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 432px;
+  height: 62px;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 10px;
+}
+
+.fence-row span {
+  width: 34px;
+  height: 62px;
+  background: var(--cream);
+  border: 3.5px solid var(--ink);
+  border-radius: 14px 14px 0 0;
+}
+
+.bush {
+  position: absolute;
+  top: 454px;
+  width: 92px;
+  height: 50px;
+  background: var(--mint);
+  border: 4px solid var(--ink);
+  border-radius: 50px 50px 18px 18px;
+}
+
+.bush-left { left: -10px; }
+.bush-right { right: -12px; }
+
+.flower-pot {
+  position: absolute;
+  right: 30px;
+  top: 448px;
+  font-size: 32px;
+}
+
+.lawn-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 490px;
+  bottom: 0;
+  background: var(--mint);
+  border-top: 4px solid var(--ink);
+}
+
+.walkway-path {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 494px;
+  bottom: 0;
+  width: 220px;
+  background: var(--cream);
+  border-left: 4px solid var(--ink);
+  border-right: 4px solid var(--ink);
+}
+
+/* ================= LOGO, MASKOT, DIALOG KOMIK, ONOMATOPE ================= */
+.game-logo-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: 25;
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 4px 20px;
+  box-shadow: 0 6px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.game-logo-banner span {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+
+/* Maskot Pak Gembok */
+.mascot-corner,
+.mascot-top-hint {
+  position: absolute;
+  left: 14px;
+  top: 132px;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: mascotFloat 2.4s ease-in-out infinite;
+}
+
+.mascot-top-hint {
+  top: 72px;
+}
+
+.mascot-rig,
+.mascot-rig-sm {
+  width: 58px;
+  height: 62px;
+  flex-shrink: 0;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Gelembung bicara ala komik (maks 2 baris, berwarna) */
+.comic-bubble {
+  background: var(--cream);
+  border: 3.5px solid var(--ink);
+  border-radius: 20px;
+  padding: 8px 13px;
+  box-shadow: 0 5px 0 var(--ink);
+  position: relative;
+  z-index: 24;
+  max-width: 240px;
+}
+
+.comic-bubble p {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.bubble-mascot {
+  background: #ffffff;
+  max-width: 195px;
+}
+
+.bubble-hint {
+  background: var(--yellow);
+  max-width: 265px;
+}
+
+.bubble-kurir {
+  position: absolute;
+  left: 20px;
+  top: 248px;
+  background: #ffffff;
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.bubble-kurir.show {
+  opacity: 1;
+  transform: scale(1);
+  transition: all 0.45s var(--ease-bounce);
+}
+
+.bubble-rani {
+  position: absolute;
+  right: 16px;
+  top: 160px;
+  background: #ffffff;
+  max-width: 200px;
+}
+
+/* Efek tulisan onomatope besar */
+.onomatopoeia {
+  position: absolute;
+  z-index: 28;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--yellow);
+  -webkit-text-stroke: 2.5px var(--ink);
+  text-shadow: 0 5px 0 var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ono-tok {
+  left: 112px;
+  top: 295px;
+  transform: rotate(-10deg) scale(0.5);
+}
+
+.ono-tok.pop {
+  animation: onoPop 0.85s var(--ease-bounce) forwards;
+}
+
+.ono-action {
+  left: 50%;
+  top: 230px;
+  transform: translateX(-50%) rotate(-8deg) scale(0.5);
+}
+
+.ono-action.pop {
+  animation: onoCenterPop 1s var(--ease-bounce) forwards;
+}
+
+@keyframes onoPop {
+  0% { opacity: 0; transform: rotate(-10deg) scale(0.4); }
+  45% { opacity: 1; transform: rotate(-10deg) scale(1.2); }
+  80% { opacity: 1; transform: rotate(-10deg) scale(1); }
+  100% { opacity: 0; transform: rotate(-10deg) translateY(-18px) scale(0.95); }
+}
+
+@keyframes onoCenterPop {
+  0% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(0.4); }
+  40% { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1.22); }
+  80% { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) rotate(-8deg) translateY(-20px); }
+}
+
+/* ================= KARAKTER BESAR (±45% TINGGI LAYAR = ~360PX) ================= */
+.svg-rig svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Kontrol ekspresi Rani di SVG */
+.svg-rig .expr { display: none; }
+.svg-rig.expr-mode-happy .expr-happy { display: block; }
+.svg-rig.expr-mode-confused .expr-confused { display: block; }
+.svg-rig.expr-mode-shocked .expr-shocked { display: block; }
+
+.actors-stage-0 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 116px;
+  height: 360px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 8px;
+  z-index: 15;
+}
+
+.actor-kurir {
+  width: 210px;
+  height: 335px;
+}
+
+.actor-rani {
+  width: 205px;
+  height: 345px;
+  margin-left: -34px;
+}
+
+/* Animasi karakter Adegan 0 */
+.actor-kurir.anim-walk {
+  animation: kurirWalkIn 0.75s var(--ease-smooth) forwards;
+}
+
+.actor-kurir.anim-walk .part-legs {
+  animation: bounceStep 0.35s ease-in-out 2;
+}
+
+.actor-kurir.anim-knock .part-arm-knock {
+  transform-origin: 156px 170px;
+  animation: knockDoor 0.38s ease-in-out 2;
+}
+
+.actor-kurir.anim-nod .part-head {
+  transform-origin: 110px 145px;
+  animation: headNod 0.55s var(--ease-bounce);
+}
+
+.actor-rani.anim-wave .part-arm-left {
+  transform-origin: 56px 168px;
+  animation: armWave 0.55s ease-in-out 2;
+}
+
+@keyframes kurirWalkIn {
+  from { opacity: 0; transform: translateX(-140px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bounceStep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes knockDoor {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes headNod {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg) translateY(4px); }
+}
+
+@keyframes armWave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+/* ================= ADEGAN 1: KARAKTER, TONG SAMPAH & RESI INTERAKTIF ================= */
+.actors-stage-1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 245px;
+  height: 360px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 12;
+}
+
+.actor-rani-big {
+  width: 240px;
+  height: 365px;
+}
+
+.actor-rani-big.anim-shock {
+  animation: bodyShock 0.45s ease-in-out 2;
+}
+
+@keyframes bodyShock {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) rotate(-2deg); }
+  75% { transform: translateX(8px) rotate(2deg); }
+}
+
+.cartoon-trash {
+  width: 96px;
+  height: 118px;
+  margin-bottom: 18px;
+}
+
+.cartoon-trash.wobble {
+  animation: trashWobble 0.5s var(--ease-bounce);
+}
+
+@keyframes trashWobble {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-10deg) scale(1.08); }
+  70% { transform: rotate(8deg); }
+}
+
+.actor-figuran {
+  position: absolute;
+  right: 52px;
+  bottom: 12px;
+  width: 170px;
+  height: 210px;
+  z-index: 18;
+  animation: figuranSneakIn 0.7s var(--ease-bounce) forwards;
+}
+
+@keyframes figuranSneakIn {
+  from { opacity: 0; transform: translateX(120px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Dus & Resi langsung bisa diketuk */
+.parcel-foreground {
+  position: absolute;
+  left: 20px;
+  bottom: 220px;
+  width: 224px;
+  background: #f4a261;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 8px 0 rgba(43, 45, 66, 0.25);
+  z-index: 20;
+  transition: transform 0.5s var(--ease-smooth), opacity 0.4s ease;
+}
+
+.parcel-foreground.toss-to-trash {
+  transform: translate(150px, -18px) scale(0.42) rotate(18deg);
+  opacity: 0;
+}
+
+.box-flaps {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  right: 16px;
+  height: 12px;
+  background: #e78a43;
+  border: 3.5px solid var(--ink);
+  border-radius: 8px 8px 0 0;
+}
+
+.tappable-resi {
+  width: 100%;
+  background: var(--cream);
+  border: 3px dashed var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.tappable-resi.pulsing {
+  animation: resiGlowPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes resiGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 60, 0.75); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 201, 60, 0); transform: scale(1.025); }
+}
+
+.resi-top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  border-bottom: 2px dashed rgba(43, 45, 66, 0.25);
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.contoh-pill {
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.resi-data-rows {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.tap-sparkle {
+  position: absolute;
+  top: -16px;
+  right: -8px;
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  box-shadow: 0 3px 0 var(--ink);
+  animation: sparkleBob 1.1s ease-in-out infinite;
+}
+
+@keyframes sparkleBob {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-4px) rotate(-2deg); }
+}
+
+/* Coretan spidol hitam & stiker RAHASIA memantul */
+.marker-censor {
+  position: absolute;
+  inset: 28px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.marker-line {
+  height: 12px;
+  background: var(--ink);
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: markerSwipe 0.35s var(--ease-smooth) forwards;
+}
+
+.marker-line.m2 {
+  width: 92%;
+  animation-delay: 0.08s;
+}
+
+.marker-line.m3 {
+  width: 82%;
+  animation-delay: 0.16s;
+}
+
+@keyframes markerSwipe {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.rahasia-sticker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  background: var(--coral);
+  color: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  padding: 2px 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--ink);
+  animation: stickerBounce 0.45s var(--ease-bounce) forwards;
+}
+
+@keyframes stickerBounce {
+  0% { transform: translate(-50%, -50%) scale(1.8) rotate(12deg); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); opacity: 1; }
+}
+
+/* Efek resi robek jadi dua */
+.resi-torn-fx {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(61, 220, 151, 0.92);
+}
+
+.torn-l,
+.torn-r {
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.torn-l { transform: rotate(-12deg) translateX(-4px); }
+.torn-r { transform: rotate(12deg) translateX(4px); }
+
+/* ================= TOMBOL 3D BESAR BULAT & FEEDBACK ================= */
+.bottom-controls {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  z-index: 26;
+}
+
+.choice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.btn-3d {
+  width: 100%;
+  border: 3.5px solid var(--ink);
+  border-radius: 24px;
+  padding: 13px 18px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.choice-grid .btn-3d {
+  justify-content: flex-start;
+  padding: 11px 16px;
+  font-size: 15.5px;
+}
+
+.btn-3d:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.btn-yellow { background: var(--yellow); }
+.btn-mint { background: var(--mint); }
+.btn-coral { background: var(--coral); color: #ffffff; }
+.btn-sm { width: auto; padding: 8px 14px; font-size: 14px; }
+
+/* Banner feedback singkat di bawah */
+.feedback-banner {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  z-index: 35;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: 0 8px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: bannerPop 0.4s var(--ease-bounce);
+}
+
+.feedback-banner.is-wrong {
+  background: #ffe3e3;
+}
+
+.feedback-banner.is-right {
+  background: #d8ffec;
+}
+
+@keyframes bannerPop {
+  from { opacity: 0; transform: translateY(30px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.fb-text strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.fb-text p {
+  font-size: 12.5px;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Navigasi cepat demo di luar layar */
+.demo-dock {
+  display: flex;
+  gap: 8px;
+}
+
+.demo-chip {
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.demo-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+@media (max-width: 440px) {
+  .desktop-stage { padding: 0; }
+  .game-viewport {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+  .demo-dock { display: none; }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <!-- Karakter Penipu menyamar jadi kurir dengan bagian kepala & badan terpisah -->
+  <circle cx="90" cy="90" r="80" fill="#7F1D1D" opacity="0.5"/>
+  <g class="part-body">
+    <path d="M40 164C42 132 62 118 90 118C118 118 138 132 140 164H40Z" fill="#0F172A"/>
+  </g>
+  <g class="part-head">
+    <path d="M52 64C52 38 128 38 128 64H52Z" fill="#334155"/>
+    <path d="M42 64H136L126 72H52V64Z" fill="#EF4444"/>
+    <circle cx="90" cy="84" r="32" fill="#E2E8F0"/>
+    <rect x="61" y="75" width="24" height="14" rx="5" fill="#0F172A"/>
+    <rect x="95" y="75" width="24" height="14" rx="5" fill="#0F172A"/>
+    <path d="M85 81H95" stroke="#0F172A" stroke-width="3"/>
+    <path d="M78 100C86 105 97 103 104 97" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

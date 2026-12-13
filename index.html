@@ -1,213 +1,360 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Awas Data! Game Edukasi </title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Special+Elite&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="extra.css" />
-</head>
-<body>
-  <!-- Panggung desktop terang hangat -->
-  <main class="desktop-stage">
-    <div class="game-viewport" id="gameViewport" role="application" aria-label="Game Edukasi Awas Data">
-      <!-- Kilatan merah saat salah -->
-      <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
-      <!-- Lapisan confetti & bintang saat benar -->
-      <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Awas Data! Game Edukasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="extra.css" />
+  </head>
+  <body>
+    <!-- Panggung desktop terang hangat -->
+    <main class="desktop-stage">
+      <div
+        class="game-viewport"
+        id="gameViewport"
+        role="application"
+        aria-label="Game Edukasi Awas Data"
+      >
+        <!-- Kilatan merah saat salah -->
+        <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
+        <!-- Lapisan confetti & bintang saat benar -->
+        <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
-      <!-- HUD ringkas melayang di bagian atas -->
-      <header class="top-hud">
-        <!-- 4 ikon perisai Skor Privasi -->
-        <div class="shields-row" id="shieldsRow" aria-label="Skor Privasi 4 perisai">
-          <span class="shield-pip active" data-shield="0" aria-hidden="true">
-            <svg viewBox="0 0 32 36" fill="none">
-              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
-              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="shield-pip active" data-shield="1" aria-hidden="true">
-            <svg viewBox="0 0 32 36" fill="none">
-              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
-              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="shield-pip active" data-shield="2" aria-hidden="true">
-            <svg viewBox="0 0 32 36" fill="none">
-              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
-              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="shield-pip active" data-shield="3" aria-hidden="true">
-            <svg viewBox="0 0 32 36" fill="none">
-              <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
-              <path d="M11.5 18L14.8 21.3L21 14.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-        </div>
-
-        <div class="hud-right">
-          <div class="coin-pill" id="coinPill" aria-label="Jumlah koin">
-            <span class="coin-icon" aria-hidden="true">🪙</span>
-            <strong id="coinCount">0</strong>
+        <!-- HUD ringkas melayang di bagian atas -->
+        <header class="top-hud">
+          <!-- 4 ikon perisai Skor Privasi -->
+          <div
+            class="shields-row"
+            id="shieldsRow"
+            aria-label="Skor Privasi 4 perisai"
+          >
+            <span class="shield-pip active" data-shield="0" aria-hidden="true">
+              <svg viewBox="0 0 32 36" fill="none">
+                <path
+                  d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z"
+                  fill="#3DDC97"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                />
+                <path
+                  d="M11.5 18L14.8 21.3L21 14.5"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="shield-pip active" data-shield="1" aria-hidden="true">
+              <svg viewBox="0 0 32 36" fill="none">
+                <path
+                  d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z"
+                  fill="#3DDC97"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                />
+                <path
+                  d="M11.5 18L14.8 21.3L21 14.5"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="shield-pip active" data-shield="2" aria-hidden="true">
+              <svg viewBox="0 0 32 36" fill="none">
+                <path
+                  d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z"
+                  fill="#3DDC97"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                />
+                <path
+                  d="M11.5 18L14.8 21.3L21 14.5"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="shield-pip active" data-shield="3" aria-hidden="true">
+              <svg viewBox="0 0 32 36" fill="none">
+                <path
+                  d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z"
+                  fill="#3DDC97"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                />
+                <path
+                  d="M11.5 18L14.8 21.3L21 14.5"
+                  stroke="#2B2D42"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
           </div>
-          <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
-        </div>
-      </header>
 
-      <!-- ================= ADEGAN 0: PAKET DATANG (FULL-BLEED) ================= -->
-      <section class="scene active" id="scene-0">
-        <!-- Latar depan rumah lengkap: langit, awan, matahari, atap, pintu, pagar, tanaman, jalan -->
-        <div class="scenery-house" aria-hidden="true">
-          <div class="sun-orb"></div>
-          <div class="cloud cloud-1"></div>
-          <div class="cloud cloud-2"></div>
-
-          <div class="house-wall">
-            <div class="house-roof"></div>
-            <div class="house-window">
-              <div class="window-pane"></div>
-              <div class="window-pane"></div>
+          <div class="hud-right">
+            <div class="coin-pill" id="coinPill" aria-label="Jumlah koin">
+              <span class="coin-icon" aria-hidden="true">🪙</span>
+              <strong id="coinCount">0</strong>
             </div>
-            <div class="house-door">
-              <div class="door-panel"></div>
-              <div class="door-knob"></div>
+            <button
+              type="button"
+              class="skip-pill"
+              id="btnSkip"
+              title="Lewati animasi"
+            >
+              ⏭
+            </button>
+          </div>
+        </header>
+
+        <!-- ================= ADEGAN 0: PAKET DATANG (FULL-BLEED) ================= -->
+        <section class="scene active" id="scene-0">
+          <!-- Latar depan rumah lengkap: langit, awan, matahari, atap, pintu, pagar, tanaman, jalan -->
+          <div class="scenery-house" aria-hidden="true">
+            <div class="sun-orb"></div>
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+
+            <div class="house-wall">
+              <div class="house-roof"></div>
+              <div class="house-window">
+                <div class="window-pane"></div>
+                <div class="window-pane"></div>
+              </div>
+              <div class="house-door">
+                <div class="door-panel"></div>
+                <div class="door-knob"></div>
+              </div>
+            </div>
+
+            <div class="fence-row">
+              <span></span><span></span><span></span><span></span><span></span
+              ><span></span><span></span>
+            </div>
+            <div class="bush bush-left"></div>
+            <div class="bush bush-right"></div>
+            <div class="lawn-ground"></div>
+            <div class="walkway-path"></div>
+          </div>
+
+          <!-- Logo judul ceria mengambang di langit -->
+          <div class="game-logo-banner">
+            <span>AWAS DATA!</span>
+          </div>
+
+          <!-- Maskot Pak Gembok menyapa singkat -->
+          <div class="mascot-corner" id="mascot0">
+            <div
+              class="svg-rig mascot-rig"
+              data-asset="assets/mascot-gembok.svg"
+            ></div>
+            <div class="comic-bubble bubble-mascot">
+              <p>Hai! Yuk jaga data pribadimu!</p>
             </div>
           </div>
 
-          <div class="fence-row">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <!-- Efek onomatope besar -->
+          <div class="onomatopoeia ono-tok" id="onoTok" aria-hidden="true">
+            TOK TOK!
           </div>
-          <div class="bush bush-left"></div>
-          <div class="bush bush-right"></div>
-          <div class="lawn-ground"></div>
-          <div class="walkway-path"></div>
-        </div>
 
-        <!-- Logo judul ceria mengambang di langit -->
-        <div class="game-logo-banner">
-          <span>AWAS DATA!</span>
-        </div>
-
-        <!-- Maskot Pak Gembok menyapa singkat -->
-        <div class="mascot-corner" id="mascot0">
-          <div class="svg-rig mascot-rig" data-asset="assets/mascot-gembok.svg"></div>
-          <div class="comic-bubble bubble-mascot">
-            <p>Hai! Yuk jaga data pribadimu!</p>
+          <!-- Gelembung bicara komik Kurir (maks 2 baris) -->
+          <div class="comic-bubble bubble-kurir" id="bubbleKurir">
+            <p id="textKurir"></p>
           </div>
-        </div>
 
-        <!-- Efek onomatope besar -->
-        <div class="onomatopoeia ono-tok" id="onoTok" aria-hidden="true">TOK TOK!</div>
+          <!-- Karakter besar ±45% tinggi layar -->
+          <div class="actors-stage-0">
+            <div
+              class="svg-rig actor-kurir"
+              id="rigKurir0"
+              data-asset="assets/kurir-cartoon.svg"
+            ></div>
+            <div
+              class="svg-rig actor-rani expr-mode-happy rani-rig"
+              id="rigRani0"
+              data-asset="assets/rani-cartoon.svg"
+            ></div>
+          </div>
 
-        <!-- Gelembung bicara komik Kurir (maks 2 baris) -->
-        <div class="comic-bubble bubble-kurir" id="bubbleKurir">
-          <p id="textKurir"></p>
-        </div>
+          <!-- Tombol 3D besar bulat di bawah -->
+          <div class="bottom-controls center-btns">
+            <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
+              <span>📦</span>
+              <span>Terima Paket!</span>
+            </button>
+            <button type="button" class="btn-3d btn-mint" id="btnShop">
+              <span>🎨</span><span>Toko Gaya</span>
+            </button>
+          </div>
+        </section>
 
-        <!-- Karakter besar ±45% tinggi layar -->
-        <div class="actors-stage-0">
-          <div class="svg-rig actor-kurir" id="rigKurir0" data-asset="assets/kurir-cartoon.svg"></div>
-          <div class="svg-rig actor-rani expr-mode-happy rani-rig" id="rigRani0" data-asset="assets/rani-cartoon.svg"></div>
-        </div>
+        <!-- ============ ADEGAN LEVEL (Resi / Tiket & Chat / KTP) ============ -->
+        <section class="scene" id="scene-doc">
+          <div class="scenery-yard" aria-hidden="true">
+            <div class="sun-orb small-sun"></div>
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-3"></div>
+            <div class="lawn-ground" style="top: 560px"></div>
+          </div>
+          <div class="level-tag" id="levelTag"></div>
+          <div
+            class="mascot-top-hint"
+            id="mascotDoc"
+            style="top: 92px; cursor: pointer"
+            title="Petunjuk (5 koin)"
+          >
+            <div
+              class="svg-rig mascot-rig-sm"
+              data-asset="assets/mascot-gembok.svg"
+            ></div>
+            <div class="comic-bubble bubble-hint"><p id="docSay"></p></div>
+          </div>
+          <div
+            class="onomatopoeia ono-action"
+            id="onoDoc"
+            style="top: 300px"
+            aria-hidden="true"
+          ></div>
+          <div class="doc-stage" id="docStage"></div>
+          <div
+            class="svg-rig rani-mini expr-mode-confused"
+            id="raniDoc"
+            data-asset="assets/rani-cartoon.svg"
+          ></div>
+          <div class="comic-bubble bubble-rani-mini"><p id="raniSay"></p></div>
+          <div class="bottom-controls" id="docControls"></div>
+          <div class="result-card hidden" id="resultCard">
+            <strong id="rcTitle"></strong>
+            <div id="rcLines"></div>
+            <div class="meter">
+              <span>Profil penipu</span>
+              <div class="meter-bar"><i id="meterFill"></i></div>
+              <b id="meterPct"></b>
+            </div>
+            <p class="fact" id="rcFact"></p>
+            <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">
+              Lanjut ▶
+            </button>
+          </div>
+        </section>
 
-        <!-- Tombol 3D besar bulat di bawah -->
-        <div class="bottom-controls center-btns">
-          <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
-            <span>📦</span>
-            <span>Terima Paket!</span>
-          </button>
-          <button type="button" class="btn-3d btn-mint" id="btnShop"><span>🎨</span><span>Toko Gaya</span></button>
-        </div>
-      </section>
+        <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
+        <section class="scene" id="scene-boss">
+          <div class="scenery-yard" aria-hidden="true">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-3"></div>
+            <div class="lawn-ground" style="top: 560px"></div>
+          </div>
+          <div class="level-tag">Level Bos · Telepon Penipu</div>
+          <div class="phone-card">
+            <div class="caller">
+              📞 "Kurir PaketKilat" <small>nomor tak dikenal</small>
+            </div>
+            <p id="bossSay"></p>
+            <div class="know" id="bossKnow"></div>
+          </div>
+          <div
+            class="svg-rig rani-mini expr-mode-shocked"
+            id="raniBoss"
+            data-asset="assets/rani-cartoon.svg"
+            style="bottom: 250px"
+          ></div>
+          <div class="bottom-controls center-btns" id="bossOpts"></div>
+          <div class="feedback-banner hidden" id="bossFb">
+            <div class="fb-text">
+              <strong id="bossFbT"></strong>
+              <p id="bossFbD"></p>
+            </div>
+            <button
+              type="button"
+              class="btn-3d btn-yellow btn-sm"
+              id="bossNext"
+            >
+              <span>🏁</span><span>Hasil</span>
+            </button>
+          </div>
+        </section>
 
-            <!-- ============ ADEGAN LEVEL (Resi / Tiket & Chat / KTP) ============ -->
-      <section class="scene" id="scene-doc">
-        <div class="scenery-yard" aria-hidden="true">
-          <div class="sun-orb small-sun"></div><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div>
-          <div class="lawn-ground" style="top:560px"></div>
-        </div>
-        <div class="level-tag" id="levelTag"></div>
-        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk (5 koin)">
-          <div class="svg-rig mascot-rig-sm" data-asset="assets/mascot-gembok.svg"></div>
-          <div class="comic-bubble bubble-hint"><p id="docSay"></p></div>
-        </div>
-        <div class="onomatopoeia ono-action" id="onoDoc" style="top:300px" aria-hidden="true"></div>
-        <div class="doc-stage" id="docStage"></div>
-        <div class="svg-rig rani-mini expr-mode-confused" id="raniDoc" data-asset="assets/rani-cartoon.svg"></div>
-        <div class="comic-bubble bubble-rani-mini"><p id="raniSay"></p></div>
-        <div class="bottom-controls" id="docControls"></div>
-        <div class="result-card hidden" id="resultCard">
-          <strong id="rcTitle"></strong>
-          <div id="rcLines"></div>
-          <div class="meter"><span>Profil penipu</span><div class="meter-bar"><i id="meterFill"></i></div><b id="meterPct"></b></div>
-          <p class="fact" id="rcFact"></p>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut ▶</button>
-        </div>
-      </section>
+        <!-- ============ LAYAR AKHIR ============ -->
+        <section class="scene" id="scene-end">
+          <div class="scenery-yard" aria-hidden="true">
+            <div class="lawn-ground" style="top: 620px"></div>
+          </div>
+          <div class="end-card">
+            <h2 id="endTitle"></h2>
+            <div
+              class="svg-rig end-rani expr-mode-happy"
+              id="raniEnd"
+              data-asset="assets/rani-cartoon.svg"
+            ></div>
+            <p id="endStats"></p>
+            <ul id="endTips"></ul>
+          </div>
+          <div class="bottom-controls center-btns">
+            <button type="button" class="btn-3d btn-mint" id="btnAgain">
+              <span>🔄</span><span>Main Lagi</span>
+            </button>
+            <button type="button" class="btn-3d btn-yellow" id="btnShopEnd">
+              <span>🎨</span><span>Toko Gaya</span>
+            </button>
+          </div>
+        </section>
 
-      <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
-      <section class="scene" id="scene-boss">
-        <div class="scenery-yard" aria-hidden="true"><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div><div class="lawn-ground" style="top:560px"></div></div>
-        <div class="level-tag">Level Bos · Telepon Penipu</div>
-        <div class="phone-card">
-          <div class="caller">📞 "Kurir PaketKilat" <small>nomor tak dikenal</small></div>
-          <p id="bossSay"></p>
-          <div class="know" id="bossKnow"></div>
-        </div>
-        <div class="svg-rig rani-mini expr-mode-shocked" id="raniBoss" data-asset="assets/rani-cartoon.svg" style="bottom:250px"></div>
-        <div class="bottom-controls center-btns" id="bossOpts"></div>
-        <div class="feedback-banner hidden" id="bossFb">
-          <div class="fb-text"><strong id="bossFbT"></strong><p id="bossFbD"></p></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="bossNext"><span>🏁</span><span>Hasil</span></button>
-        </div>
-      </section>
-
-      <!-- ============ LAYAR AKHIR ============ -->
-      <section class="scene" id="scene-end">
-        <div class="scenery-yard" aria-hidden="true"><div class="lawn-ground" style="top:620px"></div></div>
-        <div class="end-card">
-          <h2 id="endTitle"></h2>
-          <div class="svg-rig end-rani expr-mode-happy" id="raniEnd" data-asset="assets/rani-cartoon.svg"></div>
-          <p id="endStats"></p>
-          <ul id="endTips"></ul>
-        </div>
-        <div class="bottom-controls center-btns">
-          <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>🔄</span><span>Main Lagi</span></button>
-          <button type="button" class="btn-3d btn-yellow" id="btnShopEnd"><span>🎨</span><span>Toko Gaya</span></button>
-        </div>
-      </section>
-
-      <!-- ============ TOKO GAYA ============ -->
-      <div class="shop hidden" id="shop">
-        <div class="shop-card">
-          <h3>🎨 Toko Gaya <span class="coin-pill" style="font-size:15px;padding:2px 10px">🪙 <b id="shopCoins">0</b></span></h3>
-          <div class="svg-rig shop-prev expr-mode-happy" id="raniShop" data-asset="assets/rani-cartoon.svg"></div>
-          <div class="shop-grid" id="shopGrid"></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose" style="margin:8px auto 0;display:flex"><span>✔️</span><span>Selesai</span></button>
+        <!-- ============ TOKO GAYA ============ -->
+        <div class="shop hidden" id="shop">
+          <div class="shop-card">
+            <h3>
+              🎨 Toko Gaya
+              <span class="coin-pill" style="font-size: 15px; padding: 2px 10px"
+                >🪙 <b id="shopCoins">0</b></span
+              >
+            </h3>
+            <div
+              class="svg-rig shop-prev expr-mode-happy"
+              id="raniShop"
+              data-asset="assets/rani-cartoon.svg"
+            ></div>
+            <div class="shop-grid" id="shopGrid"></div>
+            <button
+              type="button"
+              class="btn-3d btn-yellow btn-sm"
+              id="shopClose"
+              style="margin: 8px auto 0; display: flex"
+            >
+              <span>✔️</span><span>Selesai</span>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <aside class="demo-dock" aria-label="Pilih Adegan">
-      <button type="button" class="demo-chip" data-go="0">Pembuka</button>
-      <button type="button" class="demo-chip" data-go="1">Lv 1</button>
-      <button type="button" class="demo-chip" data-go="2">Lv 2</button>
-      <button type="button" class="demo-chip" data-go="3">Lv 3</button>
-      <button type="button" class="demo-chip" data-go="boss">Bos</button>
-      <button type="button" class="demo-chip" data-go="reset">Reset</button>
-    </aside>
-  </main>
+      <aside class="demo-dock" aria-label="Pilih Adegan">
+        <button type="button" class="demo-chip" data-go="0">Pembuka</button>
+        <button type="button" class="demo-chip" data-go="1">Lv 1</button>
+        <button type="button" class="demo-chip" data-go="2">Lv 2</button>
+        <button type="button" class="demo-chip" data-go="3">Lv 3</button>
+        <button type="button" class="demo-chip" data-go="boss">Bos</button>
+        <button type="button" class="demo-chip" data-go="reset">Reset</button>
+      </aside>
+    </main>
 
-  <script src="assets.js"></script>
-  <script src="script.js"></script>
-  <script src="edu.js"></script>
-  <script src="land.js"></script>
-</body>
+    <script src="assets.js"></script>
+    <script src="script.js"></script>
+    <script src="edu.js"></script>
+    <script src="land.js"></script>
+  </body>
 </html>

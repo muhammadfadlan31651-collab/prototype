@@ -11,7 +11,6 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="extra.css" />
 </head>
 <body>
   <!-- Panggung desktop terang hangat -->
@@ -58,6 +57,8 @@
             <strong id="coinCount">0</strong>
           </div>
           <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
+          <!-- Tombol suara (teksnya diatur oleh audio.js) -->
+          <button type="button" class="skip-pill" id="btnMute"></button>
         </div>
       </header>
 
@@ -148,8 +149,11 @@
           <div id="rcLines"></div>
           <div class="meter"><span>Profil penipu</span><div class="meter-bar"><i id="meterFill"></i></div><b id="meterPct"></b></div>
           <p class="fact" id="rcFact"></p>
+          <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">🔍 Pembahasan</button><button class="tool" id="btnSpy">🕵️ Sisi Penipu</button></div>
           <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut ▶</button>
         </div>
+        <!-- Jendela kecil: kartu misi, Pembahasan, Sisi Penipu (isinya diisi oleh game.js) -->
+        <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">✖ Tutup</button></div>
       </section>
 
       <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
@@ -177,6 +181,7 @@
           <div class="svg-rig end-rani expr-mode-happy" id="raniEnd" data-asset="assets/rani-cartoon.svg"></div>
           <p id="endStats"></p>
           <ul id="endTips"></ul>
+          <div id="eduEnd" class="edu-end"></div>
         </div>
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>🔄</span><span>Main Lagi</span></button>
@@ -193,6 +198,9 @@
           <button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose" style="margin:8px auto 0;display:flex"><span>✔️</span><span>Selesai</span></button>
         </div>
       </div>
+
+      <!-- ============ KUIS KILAT ============ -->
+      <section class="scene" id="scene-quiz"><div class="scenery-yard"><div class="lawn-ground" style="top:620px"></div></div><div class="end-card" id="quizBox"></div></section>
     </div>
 
     <aside class="demo-dock" aria-label="Pilih Adegan">
@@ -200,15 +208,19 @@
       <button type="button" class="demo-chip" data-go="1">Lv 1</button>
       <button type="button" class="demo-chip" data-go="2">Lv 2</button>
       <button type="button" class="demo-chip" data-go="3">Lv 3</button>
+      <button type="button" class="demo-chip" data-go="4">Lv 4</button>
+      <button type="button" class="demo-chip" data-go="5">Lv 5</button>
+      <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
       <button type="button" class="demo-chip" data-go="boss">Bos</button>
       <button type="button" class="demo-chip" data-go="reset">Reset</button>
+      <button type="button" class="demo-chip" id="btnLand"></button>
     </aside>
   </main>
 
-  <script src="assets.js"></script>
-  <script src="script.js"></script>
-  <script src="edu.js"></script>
-  <script src="land.js"></script>
-  <script src="audio.js"></script>
+  <!-- Urutan file penting: gambar -> data -> logika game -> suara -->
+  <script src="assets.js"></script>   <!-- gambar SVG yang disematkan -->
+  <script src="data.js"></script>     <!-- isi level, kuis, toko -->
+  <script src="game.js"></script>     <!-- logika game -->
+  <script src="audio.js"></script>    <!-- musik & efek suara -->
 </body>
 </html>

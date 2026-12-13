@@ -1,182 +1,144 @@
-// Backsound & efek suara (dibuat langsung lewat WebAudio, tanpa file audio, jalan offline)
-(function () {
-  const KEY = "awasdata.mute";
-  let muted = false;
-  try { muted = localStorage.getItem(KEY) === "1"; } catch {}
+// ==================== SUARA: musik latar + efek suara ====================
+// - Musik latar  : file music.mp3 (di folder yang sama dengan index.html). Ganti file itu untuk ganti lagu.
+// - Efek suara   : dibuat langsung oleh browser (WebAudio), jadi tidak butuh file tambahan.
+// - Cara pakai   : bunyi("win"), bunyi("wrong"), dst. dipanggil dari game.js.
+// Browser hanya mengizinkan suara setelah pemain menyentuh layar, jadi suara dimulai dari klik pertama.
 
-  let ctx = null, master = null, musicGain = null, started = false, timer = null;
-  const BPM = 112, STEP = 60 / BPM / 2; // 1 langkah = not 1/8
-  const MUSIC_VOL = 0.16, SFX_VOL = 0.5;
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const MUTE_KEY = "awasdata.mute";
+const MUSIC_VOLUME = 0.45;   // volume musik latar (0 sampai 1)
+const SFX_VOLUME = 0.5;      // volume efek suara (0 sampai 1)
 
-  // Progresi 8 bar: C - Am - F - G (x2). Tiap bar = 8 langkah not 1/8.
-  const BASS = [48, 45, 41, 43, 48, 45, 41, 43];
-  const CHORD = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
-  // Melodi pentatonik ceria, 8 langkah per bar (0 = jeda)
-  const MEL = [
-    [76, 0, 79, 0, 76, 74, 72, 0], [72, 0, 76, 0, 74, 72, 69, 0],
-    [72, 0, 77, 0, 76, 74, 72, 0], [74, 0, 79, 0, 78, 74, 71, 0],
-    [76, 79, 0, 76, 81, 0, 79, 76], [72, 76, 0, 72, 76, 0, 74, 72],
-    [77, 0, 76, 74, 72, 0, 74, 77], [79, 0, 74, 0, 71, 0, 74, 0],
-  ];
+let muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch {}
 
-  function tone(type, freq, t, dur, vol, dest) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+let audioCtx = null;   // "mesin suara" milik browser
+let master = null;     // pengatur volume utama (dipakai untuk mute)
+let noise = null;      // derau acak, bahan bunyi sobek/spidol/blur
+let musik = null;      // elemen <audio> untuk music.mp3
+
+// ---------- Alat pembuat bunyi ----------
+// Nada: bunyi dengan satu tinggi nada, yang cepat naik lalu meredup
+function tone(type, freq, start, dur, vol) {
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain); gain.connect(master);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+// Nada meluncur: tinggi nada berubah dari f0 ke f1
+function glide(type, f0, f1, start, dur, vol) {
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f0, start); osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+  gain.gain.setValueAtTime(vol, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain); gain.connect(master);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+// Desis: derau yang disaring (filter), dipakai untuk bunyi sobek, spidol, blur, whoosh
+function hiss(start, dur, vol, filterType, f0, f1, q) {
+  const src = audioCtx.createBufferSource(), gain = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
+  src.buffer = noise; src.loop = true;
+  filter.type = filterType; filter.Q.value = q || 1;
+  filter.frequency.setValueAtTime(f0, start); filter.frequency.exponentialRampToValueAtTime(f1, start + dur);
+  gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(vol, start + Math.min(0.03, dur / 3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(filter); filter.connect(gain); gain.connect(master);
+  src.start(start); src.stop(start + dur + 0.05);
+}
+// Mengubah nomor not piano (MIDI) menjadi frekuensi
+const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+// ---------- Daftar efek suara ----------
+// Tiap efek menerima waktu mulai (t) dan volume dasar (v).
+const EFEK = {
+  win:   (t, v) => [72, 76, 79, 84].forEach((m, i) => tone("triangle", hz(m), t + i * 0.08, 0.25, v)),   // jawaban benar
+  wrong: (t, v) => { tone("sawtooth", 150, t, 0.28, v * 0.5); tone("sawtooth", 110, t + 0.12, 0.35, v * 0.5); },   // salah
+  click: (t, v) => tone("square", 880, t, 0.06, v * 0.25),                                                  // klik tombol
+  tool:  (t, v) => { tone("triangle", 660, t, 0.07, v * 0.5); tone("triangle", 990, t + 0.05, 0.08, v * 0.4); },   // ganti alat
+  marker: (t, v) => { hiss(t, 0.28, v * 0.9, "bandpass", 1800, 3200, 3); glide("sawtooth", 2200, 1700, t, 0.22, v * 0.04); },   // spidol
+  blur:  (t, v) => hiss(t, 0.4, v * 0.9, "lowpass", 400, 2400, 0.7),                                        // blur
+  undo:  (t, v) => { tone("sine", 520, t, 0.08, v * 0.5); tone("sine", 390, t + 0.06, 0.1, v * 0.5); },   // buka sensor
+  flag:  (t, v) => { glide("square", 500, 900, t, 0.12, v * 0.12); tone("triangle", 1200, t + 0.1, 0.1, v * 0.4); },   // tandai 🚩
+  shred: (t, v) => {                                                                                        // sobek kertas "SREEET!"
+    for (let i = 0; i < 4; i++) hiss(t + i * 0.11, 0.1, v * 1.2, "bandpass", 2500 + i * 300, 5500, 1.5);
+    hiss(t, 0.5, v * 0.7, "highpass", 3000, 7000, 0.7);
+  },
+  throw: (t, v) => { hiss(t, 0.2, v * 0.9, "bandpass", 1500, 800, 2); glide("sine", 200, 70, t + 0.25, 0.2, v * 0.9); },   // buang ke tong
+  post:  (t, v) => { hiss(t, 0.35, v * 0.8, "bandpass", 500, 4000, 1.2); glide("sine", 600, 1500, t, 0.25, v * 0.3); },   // kirim/posting
+  stamp: (t, v) => { glide("sine", 180, 60, t, 0.18, v * 1.2); hiss(t, 0.08, v * 0.8, "lowpass", 1200, 300, 1); },   // watermark
+  hint:  (t, v) => [88, 91, 95].forEach((m, i) => tone("sine", hz(m), t + i * 0.06, 0.25, v * 0.4)),       // petunjuk
+  buy:   (t, v) => [76, 83, 88].forEach((m, i) => tone("triangle", hz(m), t + i * 0.07, 0.2, v * 0.6)),    // beli di toko
+  ring:  (t, v) => {                                                                                        // telepon berdering
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) tone("square", i % 2 ? 1180 : 880, t + k + i * 0.065, 0.06, v * 0.18);
+  },
+  hangup: (t, v) => { tone("sine", 480, t, 0.14, v * 0.6); tone("sine", 480, t + 0.2, 0.14, v * 0.6); tone("sine", 320, t + 0.4, 0.3, v * 0.6); },   // tutup telepon
+};
+
+// Memutar satu efek suara. Contoh: bunyi("win")
+function bunyi(nama) {
+  if (!audioCtx || muted) return;
+  EFEK[nama](audioCtx.currentTime + 0.01, SFX_VOLUME);
+}
+
+// ---------- Memulai audio (setelah pemain menyentuh layar pertama kali) ----------
+function mulaiAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    audioCtx = new AudioContext();
+    master = audioCtx.createGain();
+    master.gain.value = muted ? 0 : 1;
+    master.connect(audioCtx.destination);
+    // Siapkan derau acak sepanjang 0,1 detik
+    noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
+  if (audioCtx.state === "suspended") audioCtx.resume();
 
-  let step = 0, nextT = 0;
-  function scheduleStep(i, t) {
-    const bar = Math.floor(i / 8) % 8, s = i % 8;
-    if (s % 4 === 0) tone("sine", hz(BASS[bar]), t, STEP * 3.5, 0.9, musicGain);          // bass
-    if (s % 2 === 0) tone("triangle", hz(CHORD[bar][(s / 2) % 3] + 12), t, STEP * 1.6, 0.35, musicGain); // arpeggio
-    const m = MEL[bar][s];
-    if (m) tone("triangle", hz(m), t, STEP * 1.8, 0.55, musicGain);                        // melodi
-    if (s % 2 === 1) { // hi-hat lembut
-      const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-      n.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000;
-      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      n.connect(f); f.connect(g); g.connect(musicGain); n.start(t); n.stop(t + 0.06);
-    }
+  if (!musik) {
+    musik = new Audio("music.mp3");
+    musik.loop = true;
+    musik.volume = MUSIC_VOLUME;
+    musik.muted = muted;
+    musik.play().catch(() => {});   // kalau music.mp3 tidak ada, game tetap jalan tanpa musik
   }
-  let noiseBuf = null;
-  function pump() {
-    while (nextT < ctx.currentTime + 0.3) { scheduleStep(step++, nextT); nextT += STEP; }
-  }
+}
+// Mulai pada sentuhan/tombol pertama saja
+function pertamaKali() {
+  mulaiAudio();
+  removeEventListener("pointerdown", pertamaKali, true);
+  removeEventListener("keydown", pertamaKali, true);
+}
+addEventListener("pointerdown", pertamaKali, true);
+addEventListener("keydown", pertamaKali, true);
 
-  function init() {
-    if (ctx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    ctx = new AC();
-    master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
-    musicGain = ctx.createGain(); musicGain.gain.value = MUSIC_VOL; musicGain.connect(master);
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
+// ---------- Tombol mute 🔊/🔇 ----------
+function setMuted(nilai) {
+  muted = nilai;
+  try { localStorage.setItem(MUTE_KEY, nilai ? "1" : "0"); } catch {}
+  if (musik) musik.muted = nilai;
+  if (master) master.gain.setTargetAtTime(nilai ? 0 : 1, audioCtx.currentTime, 0.03);
+  const tombol = $("btnMute");
+  tombol.textContent = nilai ? "🔇" : "🔊";
+  tombol.title = nilai ? "Nyalakan musik" : "Matikan musik";
+  tombol.setAttribute("aria-label", tombol.title);
+  tombol.setAttribute("aria-pressed", String(nilai));
+}
+$("btnMute").onclick = () => { mulaiAudio(); setMuted(!muted); };
+setMuted(muted);
 
-  function start() {
-    init(); if (!ctx) return;
-    if (ctx.state === "suspended") ctx.resume();
-    if (started) return;
-    started = true; nextT = ctx.currentTime + 0.1; step = 0;
-    timer = setInterval(pump, 100); pump();
-  }
+// Musik berhenti saat tab ditinggalkan, lanjut saat kembali
+document.addEventListener("visibilitychange", () => {
+  if (!audioCtx) return;
+  if (document.hidden) { audioCtx.suspend(); if (musik) musik.pause(); }
+  else { audioCtx.resume(); if (musik) musik.play().catch(() => {}); }
+});
 
-  // Derau berfilter (dasar bunyi sobek, spidol, blur, dll)
-  function noise(t, dur, vol, type, f0, f1, q) {
-    const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    n.buffer = noiseBuf; n.loop = true; f.type = type; f.Q.value = q || 1;
-    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.05);
-  }
-  function glide(type, f0, f1, t, dur, vol) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
-  }
-
-  // Efek suara singkat
-  function sfx(kind) {
-    if (!ctx || muted) return;
-    const t = ctx.currentTime + 0.01, v = SFX_VOL;
-    switch (kind) {
-      case "win": [72, 76, 79, 84].forEach((m, i) => tone("triangle", hz(m), t + i * 0.08, 0.25, v, master)); break;
-      case "wrong": tone("sawtooth", 150, t, 0.28, v * 0.5, master); tone("sawtooth", 110, t + 0.12, 0.35, v * 0.5, master); break;
-      case "click": tone("square", 880, t, 0.06, v * 0.25, master); break;
-      case "tool": tone("triangle", 660, t, 0.07, v * 0.5, master); tone("triangle", 990, t + 0.05, 0.08, v * 0.4, master); break;
-      case "marker": // spidol: goresan berdecit
-        noise(t, 0.28, v * 0.9, "bandpass", 1800, 3200, 3);
-        glide("sawtooth", 2200, 1700, t, 0.22, v * 0.04); break;
-      case "blur": // blur: desir lembut
-        noise(t, 0.4, v * 0.9, "lowpass", 400, 2400, 0.7); break;
-      case "undo": tone("sine", 520, t, 0.08, v * 0.5, master); tone("sine", 390, t + 0.06, 0.1, v * 0.5, master); break;
-      case "flag": glide("square", 500, 900, t, 0.12, v * 0.12); tone("triangle", 1200, t + 0.1, 0.1, v * 0.4, master); break;
-      case "shred": // sreeet: kertas disobek
-        for (let i = 0; i < 4; i++) noise(t + i * 0.11, 0.1, v * 1.2, "bandpass", 2500 + i * 300, 5500, 1.5);
-        noise(t, 0.5, v * 0.7, "highpass", 3000, 7000, 0.7); break;
-      case "throw": // buang: kertas diremas lalu masuk tong
-        noise(t, 0.2, v * 0.9, "bandpass", 1500, 800, 2); glide("sine", 200, 70, t + 0.25, 0.2, v * 0.9); break;
-      case "post": // kirim: whoosh naik
-        noise(t, 0.35, v * 0.8, "bandpass", 500, 4000, 1.2); glide("sine", 600, 1500, t, 0.25, v * 0.3); break;
-      case "stamp": // watermark: cap
-        glide("sine", 180, 60, t, 0.18, v * 1.2); noise(t, 0.08, v * 0.8, "lowpass", 1200, 300, 1); break;
-      case "hint": [88, 91, 95].forEach((m, i) => tone("sine", hz(m), t + i * 0.06, 0.25, v * 0.4, master)); break;
-      case "coinspend": tone("triangle", hz(84), t, 0.07, v * 0.5, master); tone("triangle", hz(79), t + 0.06, 0.1, v * 0.5, master); break;
-      case "ring": // telepon berdering
-        for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) {
-          const tt = t + k * 1.0 + i * 0.065;
-          tone("square", i % 2 ? 1180 : 880, tt, 0.06, v * 0.18, master);
-        } break;
-      case "hangup": tone("sine", 480, t, 0.14, v * 0.6, master); tone("sine", 480, t + 0.2, 0.14, v * 0.6, master); tone("sine", 320, t + 0.4, 0.3, v * 0.6, master); break;
-      case "buy": [76, 83, 88].forEach((m, i) => tone("triangle", hz(m), t + i * 0.07, 0.2, v * 0.6, master)); break;
-    }
-  }
-  window.sfx = sfx;
-
-  function setMuted(m) {
-    muted = m;
-    try { localStorage.setItem(KEY, m ? "1" : "0"); } catch {}
-    if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.03);
-    btn.textContent = m ? "🔇" : "🔊";
-    btn.title = m ? "Nyalakan musik" : "Matikan musik";
-    btn.setAttribute("aria-label", btn.title);
-    btn.setAttribute("aria-pressed", String(m));
-  }
-
-  // Tombol mute di HUD
-  const btn = document.createElement("button");
-  btn.type = "button"; btn.className = "skip-pill"; btn.id = "btnMute";
-  btn.onclick = (e) => { e.stopPropagation(); start(); setMuted(!muted); };
-  document.querySelector(".hud-right").appendChild(btn);
-  setMuted(muted);
-
-  // Browser mewajibkan interaksi dulu sebelum audio boleh bunyi
-  const unlock = () => { start(); removeEventListener("pointerdown", unlock, true); removeEventListener("keydown", unlock, true); };
-  addEventListener("pointerdown", unlock, true);
-  addEventListener("keydown", unlock, true);
-
-  // Jeda saat tab tidak aktif
-  document.addEventListener("visibilitychange", () => {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (started) ctx.resume();
-  });
-
-  // Pasang efek suara pada fungsi game yang sudah ada
-  const _win = winFx, _wrong = wrongFx;
-  winFx = function () { sfx("win"); return _win.apply(this, arguments); };
-  wrongFx = function () { sfx("wrong"); return _wrong.apply(this, arguments); };
-
-  // ---- Suara per aksi (listener fase capture: baca status SEBELUM game mengubahnya) ----
-  document.addEventListener("click", (e) => {
-    const T = e.target, busy = typeof game !== "undefined" && game.busy;
-    const z = T.closest && T.closest("#docStage .z");
-    if (z && !busy) {
-      if (z.classList.contains("cv")) return sfx("undo");
-      if (document.getElementById("docStage").classList.contains("flagmode")) return sfx("flag");
-      return sfx(game.tool === "blur" ? "blur" : "marker");
-    }
-    const a = T.closest("[data-act]");
-    if (a && !busy) return sfx(a.dataset.act === "shred" ? "shred" : a.dataset.act === "throw" ? "throw" : "post");
-    if (T.closest("#btnWm")) return sfx("stamp");
-    if (T.closest("#btnHint, #mascotDoc")) return sfx(game.coins >= 5 ? "hint" : "wrong");
-    const b = T.closest("[data-b]");
-    if (b && !busy) return b.dataset.b === "hang" ? sfx("hangup") : null;
-    if (T.closest(".tool[data-t]")) return sfx("tool");
-    const si = T.closest("#shopGrid [data-id]");
-    if (si) { const x = SHOP.find((i) => i.id === si.dataset.id); return sfx(store.owned.includes(x.id) ? "tool" : game.coins >= x.p ? "buy" : "wrong"); }
-    if (T.closest(".qo")) { if (!document.getElementById("qfb").innerHTML) setTimeout(() => { if (!document.querySelector("#qfb b").textContent.startsWith("Benar")) sfx("wrong"); }, 0); return; }
-    if (T.closest(".btn-3d, .demo-chip")) sfx("click");
-  }, true);
-
-  // Telepon berdering saat masuk level bos
-  const _ss = showScene;
-  showScene = function (id) { const r = _ss.apply(this, arguments); if (id === "scene-boss") setTimeout(() => sfx("ring"), 300); return r; };
-})();
+// Bunyi "klik" untuk semua tombol, kecuali yang sudah punya suara sendiri
+// (tombol aksi, pilihan Level Bos, dan pilihan kuis).
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".btn-3d:not([data-act]):not([data-b]):not(.qo), .demo-chip")) bunyi("click");
+}, true);

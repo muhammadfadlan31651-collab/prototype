@@ -67,14 +67,59 @@
     timer = setInterval(pump, 100); pump();
   }
 
+  // Derau berfilter (dasar bunyi sobek, spidol, blur, dll)
+  function noise(t, dur, vol, type, f0, f1, q) {
+    const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    n.buffer = noiseBuf; n.loop = true; f.type = type; f.Q.value = q || 1;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.05);
+  }
+  function glide(type, f0, f1, t, dur, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+
   // Efek suara singkat
   function sfx(kind) {
     if (!ctx || muted) return;
     const t = ctx.currentTime + 0.01, v = SFX_VOL;
-    if (kind === "win") [72, 76, 79, 84].forEach((m, i) => tone("triangle", hz(m), t + i * 0.08, 0.25, v, master));
-    if (kind === "wrong") { tone("sawtooth", 150, t, 0.28, v * 0.5, master); tone("sawtooth", 110, t + 0.12, 0.35, v * 0.5, master); }
-    if (kind === "click") tone("square", 880, t, 0.06, v * 0.25, master);
+    switch (kind) {
+      case "win": [72, 76, 79, 84].forEach((m, i) => tone("triangle", hz(m), t + i * 0.08, 0.25, v, master)); break;
+      case "wrong": tone("sawtooth", 150, t, 0.28, v * 0.5, master); tone("sawtooth", 110, t + 0.12, 0.35, v * 0.5, master); break;
+      case "click": tone("square", 880, t, 0.06, v * 0.25, master); break;
+      case "tool": tone("triangle", 660, t, 0.07, v * 0.5, master); tone("triangle", 990, t + 0.05, 0.08, v * 0.4, master); break;
+      case "marker": // spidol: goresan berdecit
+        noise(t, 0.28, v * 0.9, "bandpass", 1800, 3200, 3);
+        glide("sawtooth", 2200, 1700, t, 0.22, v * 0.04); break;
+      case "blur": // blur: desir lembut
+        noise(t, 0.4, v * 0.9, "lowpass", 400, 2400, 0.7); break;
+      case "undo": tone("sine", 520, t, 0.08, v * 0.5, master); tone("sine", 390, t + 0.06, 0.1, v * 0.5, master); break;
+      case "flag": glide("square", 500, 900, t, 0.12, v * 0.12); tone("triangle", 1200, t + 0.1, 0.1, v * 0.4, master); break;
+      case "shred": // sreeet: kertas disobek
+        for (let i = 0; i < 4; i++) noise(t + i * 0.11, 0.1, v * 1.2, "bandpass", 2500 + i * 300, 5500, 1.5);
+        noise(t, 0.5, v * 0.7, "highpass", 3000, 7000, 0.7); break;
+      case "throw": // buang: kertas diremas lalu masuk tong
+        noise(t, 0.2, v * 0.9, "bandpass", 1500, 800, 2); glide("sine", 200, 70, t + 0.25, 0.2, v * 0.9); break;
+      case "post": // kirim: whoosh naik
+        noise(t, 0.35, v * 0.8, "bandpass", 500, 4000, 1.2); glide("sine", 600, 1500, t, 0.25, v * 0.3); break;
+      case "stamp": // watermark: cap
+        glide("sine", 180, 60, t, 0.18, v * 1.2); noise(t, 0.08, v * 0.8, "lowpass", 1200, 300, 1); break;
+      case "hint": [88, 91, 95].forEach((m, i) => tone("sine", hz(m), t + i * 0.06, 0.25, v * 0.4, master)); break;
+      case "coinspend": tone("triangle", hz(84), t, 0.07, v * 0.5, master); tone("triangle", hz(79), t + 0.06, 0.1, v * 0.5, master); break;
+      case "ring": // telepon berdering
+        for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) {
+          const tt = t + k * 1.0 + i * 0.065;
+          tone("square", i % 2 ? 1180 : 880, tt, 0.06, v * 0.18, master);
+        } break;
+      case "hangup": tone("sine", 480, t, 0.14, v * 0.6, master); tone("sine", 480, t + 0.2, 0.14, v * 0.6, master); tone("sine", 320, t + 0.4, 0.3, v * 0.6, master); break;
+      case "buy": [76, 83, 88].forEach((m, i) => tone("triangle", hz(m), t + i * 0.07, 0.2, v * 0.6, master)); break;
+    }
   }
+  window.sfx = sfx;
 
   function setMuted(m) {
     muted = m;
@@ -108,5 +153,30 @@
   const _win = winFx, _wrong = wrongFx;
   winFx = function () { sfx("win"); return _win.apply(this, arguments); };
   wrongFx = function () { sfx("wrong"); return _wrong.apply(this, arguments); };
-  document.addEventListener("click", (e) => { if (e.target.closest(".btn-3d, .demo-chip") ) sfx("click"); });
+
+  // ---- Suara per aksi (listener fase capture: baca status SEBELUM game mengubahnya) ----
+  document.addEventListener("click", (e) => {
+    const T = e.target, busy = typeof game !== "undefined" && game.busy;
+    const z = T.closest && T.closest("#docStage .z");
+    if (z && !busy) {
+      if (z.classList.contains("cv")) return sfx("undo");
+      if (document.getElementById("docStage").classList.contains("flagmode")) return sfx("flag");
+      return sfx(game.tool === "blur" ? "blur" : "marker");
+    }
+    const a = T.closest("[data-act]");
+    if (a && !busy) return sfx(a.dataset.act === "shred" ? "shred" : a.dataset.act === "throw" ? "throw" : "post");
+    if (T.closest("#btnWm")) return sfx("stamp");
+    if (T.closest("#btnHint, #mascotDoc")) return sfx(game.coins >= 5 ? "hint" : "wrong");
+    const b = T.closest("[data-b]");
+    if (b && !busy) return b.dataset.b === "hang" ? sfx("hangup") : null;
+    if (T.closest(".tool[data-t]")) return sfx("tool");
+    const si = T.closest("#shopGrid [data-id]");
+    if (si) { const x = SHOP.find((i) => i.id === si.dataset.id); return sfx(store.owned.includes(x.id) ? "tool" : game.coins >= x.p ? "buy" : "wrong"); }
+    if (T.closest(".qo")) { if (!document.getElementById("qfb").innerHTML) setTimeout(() => { if (!document.querySelector("#qfb b").textContent.startsWith("Benar")) sfx("wrong"); }, 0); return; }
+    if (T.closest(".btn-3d, .demo-chip")) sfx("click");
+  }, true);
+
+  // Telepon berdering saat masuk level bos
+  const _ss = showScene;
+  showScene = function (id) { const r = _ss.apply(this, arguments); if (id === "scene-boss") setTimeout(() => sfx("ring"), 300); return r; };
 })();

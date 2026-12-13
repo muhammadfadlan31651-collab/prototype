@@ -36,7 +36,7 @@ const Z = (id, peran, jenis, alasan, isi) =>
 const BC = '<i class="bar"></i>';
 
 const RESI = () => `<div class="paper">
-  <div class="row" style="align-items:center"><div class="logo">📦 PaketKilat</div><div style="text-align:right;font-size:9px">EXPRESS</div></div>
+  <div class="row" style="align-items:center"><div class="logo">PaketKilat</div><div style="text-align:right;font-size:9px">EXPRESS</div></div>
   ${Z("bar", "w", "", "Nomor resi dipakai untuk melacak dan mengalihkan paketmu.", BC + "<small>001563523937</small>")}
   <div class="cod">${Z("cod", "s", "", "Nominal COD dipakai penipu agar modus 'paket COD' terasa meyakinkan.", "COD : Rp 241.300")}</div>
   <div class="box">Jenis layanan: ${Z("svc", "a", "", "", "<b>REGULER</b>")} &nbsp; ${Z("wt", "a", "", "", "Berat 300 gr · Qty 1 · Asuransi Rp 0")}</div>
@@ -49,21 +49,25 @@ const RESI = () => `<div class="paper">
 </div>`;
 
 const TIKET = () => `<div class="paper">
-  <div class="cap">📷 FOTO BARENG DI KONSER</div>
-  <div class="faces"><span>🙂<small>Kamu</small></span><span>😄<small>Sari</small></span>${Z("fc", "s", "", "Wajah temanmu terpajang tanpa izin dan bisa dipakai untuk akun palsu.", "😎<small>Dimas</small>")}</div>
-  <div class="cap">🎫 TIKET KONSER</div>
+  <div class="cap">FOTO BARENG DI KONSER (ikut diunggah)</div>
+  <div class="faces">
+    ${Z("f1", "a", "", "", '<span class="face">🙂<b>Kamu</b><small>pemilik akun</small></span>')}
+    ${Z("f2", "a", "", "", '<span class="face">😄<b>Sari</b><small>sudah izin</small></span>')}
+    ${Z("fc", "w", "", "Dimas belum mengizinkan fotonya diunggah. Wajah teman tanpa izin dapat disalahgunakan untuk akun palsu.", '<span class="face">😎<b>Dimas</b><small>belum izin</small></span>')}
+  </div>
+  <div class="cap">TIKET KONSER</div>
   <div class="ticket">
-    <b>${Z("jd", "a", "", "", "🎵 KONSER AKSARA")}</b> · ${Z("tg", "a", "", "", "12 Des 2026, Medan")}<br>
+    <b>${Z("jd", "a", "", "", "KONSER AKSARA")}</b> · ${Z("tg", "a", "", "", "12 Des 2026, Medan")}<br>
     ${Z("tqr", "w", "", "Barcode/QR tiket disalin orang lain, lalu tiketmu hangus atau dipakai duluan.", BC)}
     ${Z("bk", "w", "", "Kode booking dipakai untuk mengubah atau membatalkan tiketmu.", "KODE: AKS7X92Q")}<br>
     ${Z("tn", "s", "nama", "Nama pemegang tiket ikut tersebar.", "a.n. " + P().nama.toUpperCase())}
   </div>
-  <div class="cap">💬 SCREENSHOT CHAT</div>
+  <div class="cap">SCREENSHOT CHAT</div>
   <div class="chat">
     <div class="chat-h">${Z("av", "s", "", "Foto profil dan nama kontak adalah data orang lain. Minta izin sebelum membagikannya.", '<span class="avatar">👩</span> <b>Dina Kampus</b>')}<small>online</small></div>
-    <div class="msg">Transfer ke rekening ini ya 👇</div>
+    <div class="msg">Transfer ke rekening ini ya</div>
     <div class="msg">${Z("rk", "w", "", "Nomor rekening disalahgunakan untuk penipuan dan phishing.", "BCA 8830 1245 67 a.n. " + P().nama)}</div>
-    <div class="msg r">${Z("ok", "a", "", "", "Oke, udah ya 👍")}</div>
+    <div class="msg r">${Z("ok", "a", "", "", "Oke, udah ya")}</div>
   </div></div>`;
 
 const stars = "★ ".repeat(40);
@@ -82,7 +86,7 @@ const KTP = () => `<div class="ktp"><div class="stars t">${stars}</div><div clas
     </div>
     <div>
       <div class="ktp-photo">${Z("ft", "s", "", "Foto wajah dipakai membuat akun palsu atau menembus verifikasi wajah.", P().ikon)}</div>
-      <div class="signbox"><span class="lbl">✍️ Tanda tangan</span><div class="sign">${Z("ttd", "w", "", "Tanda tangan bisa dipalsukan di dokumen lain.", SIGN())}</div></div>
+      <div class="signbox"><span class="lbl">Tanda tangan</span><div class="sign">${Z("ttd", "w", "", "Tanda tangan bisa dipalsukan di dokumen lain.", SIGN())}</div></div>
     </div>
   </div></div>`;
 
@@ -115,9 +119,9 @@ const LV = [
     say: "Sensor dulu data di resi (ketuk bagiannya), lalu pilih aksimu!",
     html: RESI,
     acts: [
-      { aksi: "shred", ikon: "✂️", teks: "Sobek & Buang", warna: "btn-mint" },
-      { aksi: "throw", ikon: "🗑️", teks: "Buang Utuh", warna: "btn-yellow" },
-      { aksi: "post", ikon: "📸", teks: "Posting Foto", warna: "btn-coral" },
+      { aksi: "shred", ikon: "", teks: "Sobek & Buang", warna: "btn-mint" },
+      { aksi: "throw", ikon: "", teks: "Buang Utuh", warna: "btn-yellow" },
+      { aksi: "post", ikon: "", teks: "Posting Foto", warna: "btn-coral" },
     ],
     fact: "UU No. 27 Tahun 2022 melindungi data pribadi, termasuk data kecil yang bila digabung bisa mengenali seseorang.",
     // Kartu misi yang muncul di awal level
@@ -133,15 +137,15 @@ const LV = [
     say: "Mau posting story konser! Cari data tersembunyi dulu, ya!",
     html: TIKET,
     acts: [
-      { aksi: "post", ikon: "📸", teks: "Posting Story!", warna: "btn-coral" },
+      { aksi: "post", ikon: "", teks: "Posting Story!", warna: "btn-coral" },
     ],
     fact: "Minta izin dulu sebelum memposting wajah atau data orang lain. Data yang sudah tersebar tidak bisa ditarik kembali.",
     // Kartu misi yang muncul di awal level
     brief: {
-      situasi: "Kamu mau memposting story konser: foto bareng teman, tiket, dan screenshot chat transfer.",
+      situasi: "Kamu mau memposting story konser: foto bareng teman, tiket, dan screenshot chat transfer. Di foto ada tiga orang: kamu, Sari (sudah izin), dan Dimas (belum izin).",
       penonton: "Semua pengikutmu dan publik.",
-      dibutuhkan: "Tidak ada. Tidak ada yang perlu melihat barcode, kode booking, rekening, atau identitas temanmu.",
-      tugas: "Cari semua data tersembunyi di foto, tiket, dan chat, lalu tutup sebelum posting.",
+      dibutuhkan: "Tidak ada. Barcode, kode booking, rekening, dan identitas teman yang belum izin tidak perlu terlihat.",
+      tugas: "Periksa foto, tiket, dan chat. Tutup data yang berbahaya dan orang yang belum memberi izin, lalu posting.",
     },
   },
   {
@@ -150,7 +154,7 @@ const LV = [
     html: KTP,
     wm: true,  // ada tombol Watermark
     acts: [
-      { aksi: "post", ikon: "📤", teks: "Kirim ke Panitia", warna: "btn-coral" },
+      { aksi: "post", ikon: "", teks: "Kirim ke Panitia", warna: "btn-coral" },
     ],
     fact: "Cukup tampilkan 4 digit terakhir NIK, dan beri watermark tujuan (misal 'Hanya untuk lomba X') sebelum mengirim.",
     // Kartu misi yang muncul di awal level
@@ -168,7 +172,7 @@ const LV = [
     wm: true,  // ada tombol Watermark
     wmText: "HANYA UNTUK<br>PENDAFTARAN SEKOLAH<br>12-12-2026",
     acts: [
-      { aksi: "post", ikon: "📤", teks: "Kirim ke Sekolah", warna: "btn-coral" },
+      { aksi: "post", ikon: "", teks: "Kirim ke Sekolah", warna: "btn-coral" },
     ],
     fact: "KK memuat NIK semua anggota keluarga, termasuk anak di bawah umur. Satu foto KK bocor berarti seluruh keluarga ikut berisiko.",
     // Kartu misi yang muncul di awal level
@@ -185,7 +189,7 @@ const LV = [
     html: PH,
     flag: true,  // mode tandai pesan penipuan 🚩
     acts: [
-      { aksi: "post", ikon: "🛡️", teks: "Selesai Periksa", warna: "btn-coral" },
+      { aksi: "post", ikon: "", teks: "Selesai Periksa", warna: "btn-coral" },
     ],
     fact: "Cek 3 hal: pengirim, tautan (domain), dan permintaan mendadak seperti OTP atau transfer. Bila ragu, buka lewat aplikasi resmi.",
     // Kartu misi yang muncul di awal level

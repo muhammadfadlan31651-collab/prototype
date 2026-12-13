@@ -25,6 +25,7 @@
       <header class="top-hud">
         <!-- 4 ikon perisai Skor Privasi -->
         <div class="shields-row" id="shieldsRow" aria-label="Skor Privasi 4 perisai">
+          <button type="button" class="hud-btn hud-btn-in" id="btnLand" aria-label="Ganti tampilan"></button>
           <span class="shield-pip active" data-shield="0" aria-hidden="true">
             <svg viewBox="0 0 32 36" fill="none">
               <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
@@ -56,14 +57,25 @@
             <span class="coin-icon" aria-hidden="true">🪙</span>
             <strong id="coinCount">0</strong>
           </div>
-          <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
           <!-- Tombol suara (teksnya diatur oleh audio.js) -->
-          <button type="button" class="skip-pill" id="btnMute"></button>
+          <button type="button" class="skip-pill hud-btn" id="btnMute"></button>
+          <button type="button" class="skip-pill hud-btn" id="btnReset" title="Mulai ulang" aria-label="Mulai ulang">↻</button>
         </div>
       </header>
 
       <!-- ================= ADEGAN 0: PAKET DATANG (FULL-BLEED) ================= -->
-      <section class="scene active" id="scene-0">
+      <!-- ============ LAYAR AWAL: SIAPA NAMAMU? ============ -->
+      <section class="scene" id="scene-name">
+        <div class="scenery-yard" aria-hidden="true"><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div><div class="lawn-ground" style="top:620px"></div></div>
+        <div class="end-card name-card">
+          <h2>Siapa namamu?</h2>
+          <input type="text" id="inputNama" class="name-input" maxlength="16" placeholder="Tulis namamu" autocomplete="off" />
+          <p id="namaPesan" class="name-msg"></p>
+          <button type="button" class="btn-3d btn-yellow" id="btnMulai">Mulai</button>
+        </div>
+      </section>
+
+      <section class="scene" id="scene-0">
         <!-- Latar depan rumah lengkap: langit, awan, matahari, atap, pintu, pagar, tanaman, jalan -->
         <div class="scenery-house" aria-hidden="true">
           <div class="sun-orb"></div>
@@ -121,10 +133,10 @@
         <!-- Tombol 3D besar bulat di bawah -->
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
-            <span>📦</span>
+            
             <span>Terima Paket!</span>
           </button>
-          <button type="button" class="btn-3d btn-mint" id="btnShop"><span>🎨</span><span>Toko Gaya</span></button>
+          <button type="button" class="btn-3d btn-mint" id="btnShop"><span>Toko Gaya</span></button>
         </div>
       </section>
 
@@ -149,19 +161,19 @@
           <div id="rcLines"></div>
           <div class="meter"><span>Profil penipu</span><div class="meter-bar"><i id="meterFill"></i></div><b id="meterPct"></b></div>
           <p class="fact" id="rcFact"></p>
-          <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">🔍 Pembahasan</button><button class="tool" id="btnSpy">🕵️ Sisi Penipu</button></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut ▶</button>
+          <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">Pembahasan</button><button class="tool" id="btnSpy">Sisi Penipu</button></div>
+          <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut</button>
         </div>
         <!-- Jendela kecil: kartu misi, Pembahasan, Sisi Penipu (isinya diisi oleh game.js) -->
-        <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">✖ Tutup</button></div>
+        <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">Tutup</button></div>
       </section>
 
       <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
       <section class="scene" id="scene-boss">
         <div class="scenery-yard" aria-hidden="true"><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div><div class="lawn-ground" style="top:560px"></div></div>
-        <div class="level-tag">Level Bos · Telepon Penipu</div>
+        <div class="level-tag">Level 6 · Telepon Penipu</div>
         <div class="phone-card">
-          <div class="caller">📞 "Kurir PaketKilat" <small>nomor tak dikenal</small></div>
+          <div class="caller">"Kurir PaketKilat" <small>nomor tak dikenal</small></div>
           <p id="bossSay"></p>
           <div class="know" id="bossKnow"></div>
         </div>
@@ -169,7 +181,7 @@
         <div class="bottom-controls center-btns" id="bossOpts"></div>
         <div class="feedback-banner hidden" id="bossFb">
           <div class="fb-text"><strong id="bossFbT"></strong><p id="bossFbD"></p></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="bossNext"><span>🏁</span><span>Hasil</span></button>
+          <button type="button" class="btn-3d btn-yellow btn-sm" id="bossNext"><span>Hasil</span></button>
         </div>
       </section>
 
@@ -184,23 +196,34 @@
           <div id="eduEnd" class="edu-end"></div>
         </div>
         <div class="bottom-controls center-btns">
-          <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>🔄</span><span>Main Lagi</span></button>
-          <button type="button" class="btn-3d btn-yellow" id="btnShopEnd"><span>🎨</span><span>Toko Gaya</span></button>
+          <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>Main Lagi</span></button>
+          <button type="button" class="btn-3d btn-yellow" id="btnShopEnd"><span>Toko Gaya</span></button>
         </div>
       </section>
 
       <!-- ============ TOKO GAYA ============ -->
       <div class="shop hidden" id="shop">
         <div class="shop-card">
-          <h3>🎨 Toko Gaya <span class="coin-pill" style="font-size:15px;padding:2px 10px">🪙 <b id="shopCoins">0</b></span></h3>
+          <h3>Toko Gaya <span class="coin-pill" style="font-size:15px;padding:2px 10px"><b id="shopCoins">0</b> koin</span></h3>
           <div class="svg-rig shop-prev expr-mode-happy" id="raniShop" data-asset="assets/rani-cartoon.svg"></div>
           <div class="shop-grid" id="shopGrid"></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose" style="margin:8px auto 0;display:flex"><span>✔️</span><span>Selesai</span></button>
+          <div class="dialog-btns"><button type="button" class="btn-3d btn-mint btn-sm" id="btnRiwayat">Riwayat</button><button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose">Selesai</button></div>
         </div>
       </div>
 
       <!-- ============ KUIS KILAT ============ -->
       <section class="scene" id="scene-quiz"><div class="scenery-yard"><div class="lawn-ground" style="top:620px"></div></div><div class="end-card" id="quizBox"></div></section>
+      <!-- Dialog tukar koin, riwayat koin, dan pesan singkat -->
+      <div class="dialog hidden" id="dialog"><div class="dialog-card">
+        <p id="dialogItem" class="dialog-item"></p><p id="dialogTeks"></p>
+        <div class="dialog-btns"><button type="button" class="btn-3d btn-coral btn-sm" id="dialogBatal">Batal</button><button type="button" class="btn-3d btn-mint btn-sm" id="dialogTukar">Tukar</button></div>
+      </div></div>
+      <div class="dialog hidden" id="riwayatKoin"><div class="dialog-card riwayat-card">
+        <h3>Riwayat koinmu</h3><p id="riwayatSaldo"></p><div id="riwayatList"></div>
+        <div class="dialog-btns"><button type="button" class="btn-3d btn-yellow btn-sm" id="riwayatTutup">Tutup</button></div>
+      </div></div>
+      <div class="toast hidden" id="toast"></div>
+
     </div>
 
     <aside class="demo-dock" aria-label="Pilih Adegan">
@@ -210,11 +233,8 @@
       <button type="button" class="demo-chip" data-go="3">Lv 3</button>
       <button type="button" class="demo-chip" data-go="4">Lv 4</button>
       <button type="button" class="demo-chip" data-go="5">Lv 5</button>
+      <button type="button" class="demo-chip" data-go="boss">Lv 6</button>
       <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
-      <button type="button" class="demo-chip" data-go="boss">Bos</button>
-      <button type="button" class="demo-chip" data-go="reset">Reset</button>
-      <button type="button" class="demo-chip" id="btnLand"></button>
-    </aside>
   </main>
 
   <!-- Urutan file penting: gambar -> data -> logika game -> suara -->

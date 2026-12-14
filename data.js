@@ -2,31 +2,8 @@
 // File ini hanya berisi DATA (teks, level, kuis, barang toko) dan "cetakan" dokumen.
 // Logika permainan ada di game.js. Mau ganti teks atau tambah level? Cukup ubah file ini.
 
-// ---------- 1. Barang di Toko Gaya ----------
-// tipe: char = karakter, shirt = baju, hair = rambut, acc = aksesori
-// harga: jumlah koin. nilai: warna (baju/rambut) atau emoji (aksesori).
-const SHOP = [
-  { id: "c0", tipe: "char", label: "Rani Ceria", file: "assets/rani-cartoon.svg", harga: 0, nama: "Rani Aulia", jk: "PEREMPUAN", ttd: "Rani A.", ikon: "👩‍🎓" },
-  { id: "c1", tipe: "char", label: "Dina Lincah", file: "assets/rani-pendek.svg", harga: 60, nama: "Dina Lestari", jk: "PEREMPUAN", ttd: "Dina L.", ikon: "👩‍🎓" },
-  { id: "c2", tipe: "char", label: "Sari Anggun", file: "assets/rani-panjang.svg", harga: 60, nama: "Sari Wulandari", jk: "PEREMPUAN", ttd: "Sari W.", ikon: "👩‍🎓" },
-  { id: "c3", tipe: "char", label: "Bagas Tangguh", file: "assets/cowok.svg", harga: 60, nama: "Bagas Pratama", jk: "LAKI-LAKI", ttd: "Bagas P.", ikon: "👨‍🎓" },
-  { id: "s0", tipe: "shirt", label: "Kuning", nilai: "#FFC93C", harga: 0 },
-  { id: "s1", tipe: "shirt", label: "Merah", nilai: "#FF6B6B", harga: 30 },
-  { id: "s2", tipe: "shirt", label: "Ungu", nilai: "#A78BFA", harga: 30 },
-  { id: "s3", tipe: "shirt", label: "Tosca", nilai: "#2EC4B6", harga: 40 },
-  { id: "h0", tipe: "hair", label: "Ungu tua", nilai: "#3D314A", harga: 0 },
-  { id: "h1", tipe: "hair", label: "Cokelat", nilai: "#7B4B2A", harga: 20 },
-  { id: "h2", tipe: "hair", label: "Pirang", nilai: "#E9B949", harga: 40 },
-  { id: "h3", tipe: "hair", label: "Pink", nilai: "#F472B6", harga: 60 },
-  { id: "a0", tipe: "acc", label: "Polos", nilai: "", harga: 0 },
-  { id: "a1", tipe: "acc", label: "Topi", nilai: "🧢", posisiY: "6%", harga: 50 },
-  { id: "a2", tipe: "acc", label: "Kacamata", nilai: "🕶️", posisiY: "26%", harga: 50 },
-  { id: "a3", tipe: "acc", label: "Mahkota", nilai: "👑", posisiY: "5%", harga: 100 },
-];
-// Nama kelompok barang yang tampil di toko
-const GROUP = { char: "Karakter", shirt: "Baju", hair: "Rambut", acc: "Aksesori" };
 
-// ---------- 2. Cetakan dokumen yang bisa disensor ----------
+// ---------- 1. Cetakan dokumen yang bisa disensor ----------
 // Z() membuat satu "bagian dokumen" yang bisa diketuk pemain untuk disensor.
 //   peran : w = WAJIB disensor, s = SEBAIKNYA disensor, a = aman (tak perlu), n = dibutuhkan penerima
 //   jenis : jenis data (nama / alamat / telp / nik), dipakai Level Bos untuk cek apa yang bocor

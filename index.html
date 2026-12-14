@@ -53,10 +53,6 @@
         </div>
 
         <div class="hud-right">
-          <div class="coin-pill" id="coinPill" aria-label="Jumlah koin">
-            <span class="coin-icon" aria-hidden="true">🪙</span>
-            <strong id="coinCount">0</strong>
-          </div>
           <!-- Tombol suara (teksnya diatur oleh audio.js) -->
           <button type="button" class="skip-pill hud-btn" id="btnMute"></button>
           <button type="button" class="skip-pill hud-btn" id="btnReset" title="Mulai ulang" aria-label="Mulai ulang">↻</button>
@@ -136,7 +132,6 @@
             
             <span>Terima Paket!</span>
           </button>
-          <button type="button" class="btn-3d btn-mint" id="btnShop"><span>Toko Gaya</span></button>
         </div>
       </section>
 
@@ -147,7 +142,7 @@
           <div class="lawn-ground" style="top:560px"></div>
         </div>
         <div class="level-tag" id="levelTag"></div>
-        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk (5 koin)">
+        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk (1x per level)">
           <div class="svg-rig mascot-rig-sm" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-hint"><p id="docSay"></p></div>
         </div>
@@ -197,31 +192,11 @@
         </div>
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>Main Lagi</span></button>
-          <button type="button" class="btn-3d btn-yellow" id="btnShopEnd"><span>Toko Gaya</span></button>
         </div>
       </section>
 
-      <!-- ============ TOKO GAYA ============ -->
-      <div class="shop hidden" id="shop">
-        <div class="shop-card">
-          <h3>Toko Gaya <span class="coin-pill" style="font-size:15px;padding:2px 10px"><b id="shopCoins">0</b> koin</span></h3>
-          <div class="svg-rig shop-prev expr-mode-happy" id="raniShop" data-asset="assets/rani-cartoon.svg"></div>
-          <div class="shop-grid" id="shopGrid"></div>
-          <div class="dialog-btns"><button type="button" class="btn-3d btn-mint btn-sm" id="btnRiwayat">Riwayat</button><button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose">Selesai</button></div>
-        </div>
-      </div>
-
       <!-- ============ KUIS KILAT ============ -->
       <section class="scene" id="scene-quiz"><div class="scenery-yard"><div class="lawn-ground" style="top:620px"></div></div><div class="end-card" id="quizBox"></div></section>
-      <!-- Dialog tukar koin, riwayat koin, dan pesan singkat -->
-      <div class="dialog hidden" id="dialog"><div class="dialog-card">
-        <p id="dialogItem" class="dialog-item"></p><p id="dialogTeks"></p>
-        <div class="dialog-btns"><button type="button" class="btn-3d btn-coral btn-sm" id="dialogBatal">Batal</button><button type="button" class="btn-3d btn-mint btn-sm" id="dialogTukar">Tukar</button></div>
-      </div></div>
-      <div class="dialog hidden" id="riwayatKoin"><div class="dialog-card riwayat-card">
-        <h3>Riwayat koinmu</h3><p id="riwayatSaldo"></p><div id="riwayatList"></div>
-        <div class="dialog-btns"><button type="button" class="btn-3d btn-yellow btn-sm" id="riwayatTutup">Tutup</button></div>
-      </div></div>
       <div class="toast hidden" id="toast"></div>
 
     </div>
@@ -235,11 +210,12 @@
       <button type="button" class="demo-chip" data-go="5">Lv 5</button>
       <button type="button" class="demo-chip" data-go="boss">Lv 6</button>
       <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
+    </aside>
   </main>
 
   <!-- Urutan file penting: gambar -> data -> logika game -> suara -->
   <script src="assets.js"></script>   <!-- gambar SVG yang disematkan -->
-  <script src="data.js"></script>     <!-- isi level, kuis, toko -->
+  <script src="data.js"></script>     <!-- isi level dan kuis -->
   <script src="game.js"></script>     <!-- logika game -->
   <script src="audio.js"></script>    <!-- musik & efek suara -->
 </body>

@@ -11,10 +11,14 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="addon.css" />
 </head>
 <body>
   <!-- Panggung desktop terang hangat -->
   <main class="desktop-stage">
+    <div class="top-stage-bar">
+      <button type="button" class="demo-chip" id="btnLand"></button>
+    </div>
     <div class="game-viewport" id="gameViewport" role="application" aria-label="Game Edukasi Awas Data">
       <!-- Kilatan merah saat salah -->
       <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
@@ -52,13 +56,13 @@
         </div>
 
         <div class="hud-right">
-          <div class="coin-pill" id="coinPill" aria-label="Jumlah koin">
-            <span class="coin-icon" aria-hidden="true">🪙</span>
-            <strong id="coinCount">0</strong>
-          </div>
           <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
           <!-- Tombol suara (teksnya diatur oleh audio.js) -->
           <button type="button" class="skip-pill" id="btnMute"></button>
+          <input type="range" id="volSlider" class="vol-slider" min="0" max="100" value="75" title="Atur volume" aria-label="Pengatur volume" />
+          <button type="button" class="skip-pill" id="btnOpenMap" title="Peta Level & Kuis">🗺️</button>
+          <button type="button" class="skip-pill" id="btnOpenBoard" title="Leaderboard">🏆</button>
+          <button type="button" class="skip-pill hidden" id="btnUserOut" title="Keluar akun">🚪</button>
         </div>
       </header>
 
@@ -100,7 +104,8 @@
         <div class="mascot-corner" id="mascot0">
           <div class="svg-rig mascot-rig" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-mascot">
-            <p>Hai! Yuk jaga data pribadimu!</p>
+            <p id="mascot0Text">Hai! Yuk jaga data pribadimu!</p>
+            <button type="button" class="nick-edit-btn" id="btnNick">✏️ Nama Panggilan</button>
           </div>
         </div>
 
@@ -124,7 +129,6 @@
             <span>📦</span>
             <span>Terima Paket!</span>
           </button>
-          <button type="button" class="btn-3d btn-mint" id="btnShop"><span>🎨</span><span>Toko Gaya</span></button>
         </div>
       </section>
 
@@ -135,7 +139,7 @@
           <div class="lawn-ground" style="top:560px"></div>
         </div>
         <div class="level-tag" id="levelTag"></div>
-        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk (5 koin)">
+        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk">
           <div class="svg-rig mascot-rig-sm" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-hint"><p id="docSay"></p></div>
         </div>
@@ -185,17 +189,129 @@
         </div>
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>🔄</span><span>Main Lagi</span></button>
-          <button type="button" class="btn-3d btn-yellow" id="btnShopEnd"><span>🎨</span><span>Toko Gaya</span></button>
         </div>
       </section>
 
-      <!-- ============ TOKO GAYA ============ -->
-      <div class="shop hidden" id="shop">
-        <div class="shop-card">
-          <h3>🎨 Toko Gaya <span class="coin-pill" style="font-size:15px;padding:2px 10px">🪙 <b id="shopCoins">0</b></span></h3>
-          <div class="svg-rig shop-prev expr-mode-happy" id="raniShop" data-asset="assets/rani-cartoon.svg"></div>
-          <div class="shop-grid" id="shopGrid"></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="shopClose" style="margin:8px auto 0;display:flex"><span>✔️</span><span>Selesai</span></button>
+      <!-- ============ NAMA PANGGILAN (SEBELUM MAIN) ============ -->
+      <div class="shop hidden" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
+        <div class="shop-card nick-card">
+          <div class="svg-rig mascot-rig nick-mascot" data-asset="assets/mascot-gembok.svg"></div>
+          <h3 id="nickTitle">Siapa nama panggilanmu?</h3>
+          <p class="nick-note">Pakai nama panggilan atau nama samaran ya, biar tetap aman!</p>
+          <form id="nickForm">
+            <input type="text" class="nick-input" id="nickInput" maxlength="20" placeholder="Contoh: Raka / Penjaga Data" autocomplete="off" />
+            <div class="nick-actions">
+              <button type="submit" class="btn-3d btn-yellow btn-sm" id="nickSave"><span>✔️</span><span>Simpan &amp; Main</span></button>
+              <button type="button" class="btn-3d btn-mint btn-sm" id="nickSkip"><span>🎭</span><span>Pakai Nama Karakter</span></button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ============ LAYAR MASUK & DAFTAR (USERNAME SAJA) ============ -->
+      <div class="shop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="shop-card addon-card">
+          <div id="authPanel">
+            <div class="svg-rig mascot-rig nick-mascot" data-asset="assets/mascot-gembok.svg"></div>
+            <h3 id="authTitle">Siapa namamu?</h3>
+            <p class="addon-note">Masukkan username saja untuk mulai main, tanpa PIN atau email.</p>
+
+            <form id="authForm" class="addon-form" novalidate>
+              <label class="addon-lbl" for="authUser">Username / Nama panggilan</label>
+              <input type="text" id="authUser" class="addon-input" maxlength="32" placeholder="Contoh: raka_keren" autocomplete="username" />
+
+              <p id="authMsg" class="addon-msg hidden" role="alert"></p>
+
+              <div class="addon-btn-row">
+                <button type="submit" id="btnAuthLogin" class="btn-3d btn-yellow btn-sm"><span>🔑</span><span>Masuk</span></button>
+                <button type="button" id="btnAuthRegister" class="btn-3d btn-mint btn-sm"><span>✨</span><span>Daftar</span></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PETA LEVEL & LEADERBOARD (TAMBAHAN) ============ -->
+      <div class="shop hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapGreeting">
+        <div class="shop-card addon-card addon-map-card">
+          <div class="addon-header">
+            <div>
+              <h3 id="mapGreeting">Halo, Pemain!</h3>
+              <p id="mapSub" class="addon-note">Pilih level kuis atau mainkan cerita Awas Data!</p>
+            </div>
+            <button type="button" id="btnCloseMap" class="tool">✖</button>
+          </div>
+
+          <div class="addon-tabs">
+            <button type="button" id="tabPeta" class="tool on">🗺️ Peta Level</button>
+            <button type="button" id="tabBoard" class="tool">🏆 Top 10 Skor</button>
+          </div>
+
+          <div id="panePeta">
+            <p id="mapWarn" class="addon-msg addon-warn hidden" role="status"></p>
+            <div id="serverLevelGrid" class="addon-levels"></div>
+            <button type="button" id="btnPlayStory" class="btn-3d btn-yellow btn-sm addon-full" style="margin-top:10px">
+              <span>📦</span><span>Mainkan Cerita Awas Data!</span>
+            </button>
+          </div>
+
+          <div id="paneBoard" class="hidden">
+            <div class="addon-filters" id="lbFilters">
+              <button type="button" class="tool on" data-lvl="all">Semua</button>
+              <button type="button" class="tool" data-lvl="1">Lv 1</button>
+              <button type="button" class="tool" data-lvl="2">Lv 2</button>
+              <button type="button" class="tool" data-lvl="3">Lv 3</button>
+            </div>
+            <div class="addon-table-wrap">
+              <table class="addon-table">
+                <thead>
+                  <tr><th>#</th><th>Nama</th><th>Lv</th><th>Skor</th></tr>
+                </thead>
+                <tbody id="lbBody">
+                  <tr><td colspan="4">Memuat skor...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ KUIS SERVER & GAME OVER (TAMBAHAN) ============ -->
+      <div class="shop hidden" id="serverQuizModal" role="dialog" aria-modal="true">
+        <div class="shop-card addon-card addon-quiz-card">
+          <div id="sqPlaying">
+            <div class="addon-quiz-hud">
+              <span id="sqLevelPill" class="addon-pill">Level 1</span>
+              <span id="sqProgPill" class="addon-pill">1/5</span>
+              <span id="sqLives" class="addon-lives">❤️❤️❤️</span>
+              <span id="sqScore" class="addon-pill">Skor: 0</span>
+            </div>
+            <h4 id="sqQuestion" class="addon-q">Memuat soal...</h4>
+            <div id="sqOptions" class="addon-opts"></div>
+            <p id="sqFeedback" class="addon-msg hidden" role="status"></p>
+            <button type="button" id="sqQuit" class="addon-link" style="margin-top:8px">← Kembali ke Peta Level</button>
+          </div>
+
+          <div id="sqWin" class="hidden addon-center">
+            <h3 id="sqWinTitle">🎉 Level Lulus!</h3>
+            <p class="addon-note">Mantap! Level berikutnya sudah terbuka.</p>
+            <div class="addon-score-big"><small>Skor kamu</small><strong id="sqWinScore">0</strong></div>
+            <div class="addon-btn-col">
+              <button type="button" id="sqNextBtn" class="btn-3d btn-mint btn-sm"><span>▶️</span><span>Lanjut Level Berikutnya</span></button>
+              <button type="button" id="sqReplayWinBtn" class="btn-3d btn-yellow btn-sm"><span>🔄</span><span>Ulangi level</span></button>
+              <button type="button" id="sqWinMapBtn" class="tool">🗺️ Peta Level</button>
+            </div>
+          </div>
+
+          <div id="sqGameOver" class="hidden addon-center">
+            <h3>💔 Nyawa Habis!</h3>
+            <p class="addon-note">Game over. Ulangi level ini untuk lanjut.</p>
+            <div class="addon-score-big"><small>Skor terakhir</small><strong id="sqOverScore">0</strong></div>
+            <div class="addon-btn-col">
+              <button type="button" id="sqRetryBtn" class="btn-3d btn-coral btn-sm"><span>🔄</span><span>Ulangi level</span></button>
+              <button type="button" id="sqOverMapBtn" class="tool">🗺️ Peta Level</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -210,10 +326,11 @@
       <button type="button" class="demo-chip" data-go="3">Lv 3</button>
       <button type="button" class="demo-chip" data-go="4">Lv 4</button>
       <button type="button" class="demo-chip" data-go="5">Lv 5</button>
+      <button type="button" class="demo-chip" data-go="6">Lv 6</button>
+      <button type="button" class="demo-chip" data-go="7">Lv 7</button>
       <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
       <button type="button" class="demo-chip" data-go="boss">Bos</button>
       <button type="button" class="demo-chip" data-go="reset">Reset</button>
-      <button type="button" class="demo-chip" id="btnLand"></button>
     </aside>
   </main>
 
@@ -222,5 +339,6 @@
   <script src="data.js"></script>     <!-- isi level, kuis, toko -->
   <script src="game.js"></script>     <!-- logika game -->
   <script src="audio.js"></script>    <!-- musik & efek suara -->
+  <script src="addon.js"></script>    <!-- login, peta level, kuis server & leaderboard -->
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "kuis-pintar-digital",
+  "version": "1.0.0",
+  "description": "Game kuis edukasi berbasis web dengan Express dan PostgreSQL",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3"
+  }
+}

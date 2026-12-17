@@ -1,0 +1,338 @@
+/* Gaya tambahan untuk Tombol Layar Atas, Layar Masuk, Peta Level, Kuis Server, Leaderboard & Volume */
+
+.top-stage-bar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media (max-width: 440px) {
+  .top-stage-bar {
+    display: none;
+  }
+}
+
+.vol-slider {
+  width: 56px;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+
+.addon-card {
+  width: 356px;
+  max-height: 780px;
+  padding: 14px;
+}
+
+.land .addon-map-card,
+.land .addon-quiz-card {
+  width: 620px;
+  max-height: 496px;
+}
+
+.addon-note {
+  font-size: 12px;
+  color: #4b5563;
+  margin: 4px 0 10px;
+  text-align: center;
+}
+
+.addon-header .addon-note {
+  text-align: left;
+  margin-bottom: 0;
+}
+
+.addon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.addon-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.addon-lbl {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.addon-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.addon-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.addon-btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.addon-full {
+  width: 100%;
+  justify-content: center;
+}
+
+.addon-link {
+  display: block;
+  margin: 10px auto 0;
+  background: none;
+  border: none;
+  color: #1d4ed8;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.addon-recover {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(43, 45, 66, 0.25);
+}
+
+.addon-msg {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: #fee2e2;
+  color: #991b1b;
+  text-align: center;
+}
+
+.addon-msg.ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.addon-msg.addon-warn {
+  background: #fef3c7;
+  color: #92400e;
+  margin-bottom: 8px;
+}
+
+.addon-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  border: 3px dashed var(--ink);
+  border-radius: 14px;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.addon-code-box code {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.addon-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.addon-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.land .addon-levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.addon-lvl-card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.addon-lvl-card.passed {
+  background: #ecfdf5;
+}
+
+.addon-lvl-card.locked {
+  background: #e5e7eb;
+  opacity: 0.85;
+}
+
+.addon-lvl-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.addon-lvl-card h5 {
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+.addon-lvl-card small {
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.addon-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.addon-table-wrap {
+  max-height: 290px;
+  overflow: auto;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+}
+
+.addon-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.addon-table th,
+.addon-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.addon-table th {
+  background: #f3f4f6;
+  font-size: 11px;
+}
+
+.addon-table tr.is-me {
+  background: #fef3c7;
+  font-weight: 800;
+}
+
+.me-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  font-size: 10px;
+}
+
+/* ==================== KUIS SERVER ==================== */
+.addon-quiz-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.addon-pill {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.addon-lives {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.addon-q {
+  font-size: 15px;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.addon-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.addon-opt-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.addon-opt-btn:disabled {
+  cursor: not-allowed;
+}
+
+.addon-opt-btn.is-right {
+  background: var(--mint);
+}
+
+.addon-opt-btn.is-wrong {
+  background: #fecaca;
+  opacity: 0.75;
+}
+
+.addon-center {
+  text-align: center;
+}
+
+.addon-score-big {
+  display: inline-flex;
+  flex-direction: column;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 8px 20px;
+  margin: 8px 0;
+}
+
+.addon-score-big strong {
+  font-size: 28px;
+  font-family: var(--font-display);
+}

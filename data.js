@@ -100,10 +100,30 @@ const KK = () => `<div class="paper"><div style="text-align:center"><b>KARTU KEL
 const PH = () => `<div class="paper">
   <span class="lbl">Ketuk pesan yang menurutmu penipuan</span>
   ${Z("p1", "w", "", "Hadiah mendadak + link pendek (bit.ly) dari nomor asing = phishing.", "<b>SMS:</b> Selamat! Anda menang Rp50 juta. Klik bit.ly/hadiah-1x untuk klaim.")}
-  ${Z("p2", "a", "", "", "<b>Marketplace:</b> Pesananmu sedang dikirim. Cek statusnya langsung di aplikasi.")}
+  ${Z("p2", "a", "", "Notifikasi resmi dari aplikasi yang memang kamu pakai tanpa link aneh.", "<b>Marketplace:</b> Pesananmu sedang dikirim. Cek statusnya langsung di aplikasi.")}
   ${Z("p3", "w", "", "Domain palsu (.top) yang meniru nama kurir. Situs resmi tidak seperti ini.", "<b>WA:</b> Paket tertahan! Bayar ongkir Rp2.500 di paketkilat-bayar.top/cek")}
-  ${Z("p4", "a", "", "", "<b>Bank:</b> Kode OTP 483920. JANGAN berikan kode ini ke siapa pun.")}
+  ${Z("p4", "a", "", "Peringatan keamanan resmi dari bank yang tidak meminta kode OTP.", "<b>Bank:</b> Kode OTP 483920. JANGAN berikan kode ini ke siapa pun.")}
   ${Z("p5", "w", "", "Bank asli tidak pernah meminta OTP lewat chat atau telepon.", "<b>WA:</b> Halo, ini CS Bank. Mohon kirim OTP Anda untuk verifikasi akun.")}
+</div>`;
+
+// Level 6: Jebakan file .apk palsu di WhatsApp (ketuk = beri bendera 🚩)
+const APK = () => `<div class="paper">
+  <span class="lbl">Ketuk pesan berisi file/tautan jebakan (.apk palsu)</span>
+  ${Z("a1", "w", "", "File berakhiran .apk adalah aplikasi Android, bukan foto! Menginstalnya bisa mencuri SMS & OTP m-banking.", "<b>Nomor Asing:</b> Paket tertahan di gudang. Lihat foto resi: <u>Foto_Resi_Paket.apk</u> (2,4 MB)")}
+  ${Z("a2", "a", "", "Dokumen PDF tugas dari teman yang dikenal aman dibuka (tetap pastikan pengirimnya benar).", "<b>Teman Kelas:</b> Ini file presentasi kelompok kita ya: <u>Laporan_Kelompok_2.pdf</u>")}
+  ${Z("a3", "w", "", "Modus undangan pernikahan .apk adalah jebakan klasik untuk membajak HP dan menguras rekening.", "<b>Undangan Digital:</b> Kami mengundang Anda hadir. Buka undangan: <u>Undangan_Pernikahan.apk</u>")}
+  ${Z("a4", "w", "", "Surat tilang elektronik resmi tidak pernah dikirim dalam bentuk file .apk lewat WhatsApp.", "<b>Info Tilang:</b> Anda melanggar lalu lintas! Cek bukti tilang: <u>Surat_Tilang_ETLE.apk</u>")}
+  ${Z("a5", "a", "", "Pemberitahuan status pesanan di aplikasi resmi tanpa lampiran file berbahaya.", "<b>Marketplace Resmi:</b> Paket #PK992 sudah tiba. Konfirmasi pesanan langsung di aplikasi.")}
+</div>`;
+
+// Level 7: Izin aplikasi berlebihan & kuis pencuri data (ketuk = beri bendera 🚩)
+const IZIN = () => `<div class="paper">
+  <span class="lbl">Ketuk permintaan izin aplikasi atau kuis yang mencurigakan</span>
+  ${Z("i1", "w", "", "Aplikasi senter tidak butuh akses Kontak atau SMS! Izin ini bisa dipakai mencuri kode OTP.", "<b>Aplikasi Senter Pro</b> meminta izin: <u>Akses Kontak, SMS & Galeri Foto</u>")}
+  ${Z("i2", "a", "", "Aplikasi peta/transportasi memang wajar meminta lokasi saat sedang digunakan.", "<b>Aplikasi Peta & Ojek</b> meminta izin: <u>Lokasi (Hanya Saat Aplikasi Digunakan)</u>")}
+  ${Z("i3", "w", "", "Ciri pinjol ilegal: menyedot seluruh kontak dan riwayat telepon untuk meneror jika telat bayar.", "<b>Pinjaman Cepat DanaKilat</b> meminta izin: <u>Semua Kontak, Log Panggilan & Penyimpanan</u>")}
+  ${Z("i4", "w", "", "Jangan pernah masukkan password akun atau tanggal lahir ke situs kuis/filter tidak jelas.", "<b>Kuis 'Mirip Artis Siapa?'</b> meminta: <u>Login Email + Password & Tanggal Lahir</u>")}
+  ${Z("i5", "a", "", "Wajar: aplikasi kamera membutuhkan izin kamera saat digunakan.", "<b>Aplikasi Kamera</b> meminta izin: <u>Kamera (Saat Aplikasi Digunakan)</u>")}
 </div>`;
 
 // ---------- 3. Daftar level ----------
@@ -149,6 +169,8 @@ const LV = [
     say: "Panitia lomba minta foto KTP. Tampilkan seperlunya saja!",
     html: KTP,
     wm: true,  // ada tombol Watermark
+    wmText: "HANYA UNTUK<br>LOMBA AKSARA<br>12-12-2026",
+    wmWrong: "HANYA UNTUK<br>VERIFIKASI AKUN<br>(tanpa tanggal)",
     acts: [
       { aksi: "post", ikon: "📤", teks: "Kirim ke Panitia", warna: "btn-coral" },
     ],
@@ -167,6 +189,7 @@ const LV = [
     html: KK,
     wm: true,  // ada tombol Watermark
     wmText: "HANYA UNTUK<br>PENDAFTARAN SEKOLAH<br>12-12-2026",
+    wmWrong: "MILIK PRIBADI<br>JANGAN DISEBAR",
     acts: [
       { aksi: "post", ikon: "📤", teks: "Kirim ke Sekolah", warna: "btn-coral" },
     ],
@@ -194,6 +217,38 @@ const LV = [
       penonton: "Pengirim yang belum tentu asli.",
       dibutuhkan: "Tidak ada yang perlu kamu balas atau klik sebelum yakin asli.",
       tugas: "Tandai 🚩 pesan yang penipuan, dan biarkan pesan yang asli.",
+    },
+  },
+  {
+    tag: "Level 6 · Jebakan File .APK",
+    say: "Hati-hati kiriman file di WhatsApp! Tandai yang jebakan (🚩), ya!",
+    html: APK,
+    flag: true,  // mode tandai pesan jebakan 🚩
+    acts: [
+      { aksi: "post", ikon: "🛡️", teks: "Selesai Periksa", warna: "btn-coral" },
+    ],
+    fact: "Jangan pernah instal file berakhiran .apk dari chat (misal undangan pernikahan, foto resi, atau surat tilang). Itu aplikasi berbahaya pencuri OTP.",
+    brief: {
+      situasi: "Kamu menerima 5 pesan dengan lampiran file dan informasi di WhatsApp.",
+      penonton: "Pengirim pesan tidak dikenal maupun teman.",
+      dibutuhkan: "Hanya buka dokumen wajar dari pengirim terpercaya, dan JANGAN pasang file aplikasi (.apk).",
+      tugas: "Tandai 🚩 pesan berisi file/jebakan .apk palsu, dan biarkan pesan yang aman.",
+    },
+  },
+  {
+    tag: "Level 7 · Izin Aplikasi",
+    say: "Banyak aplikasi minta izin aneh-aneh! Tandai yang mencurigakan (🚩)!",
+    html: IZIN,
+    flag: true,  // mode tandai izin mencurigakan 🚩
+    acts: [
+      { aksi: "post", ikon: "🛡️", teks: "Selesai Periksa", warna: "btn-coral" },
+    ],
+    fact: "Terapkan prinsip minimisasi data: tolak izin aplikasi yang tidak sesuai fungsinya (misal senter minta akses Kontak/SMS) dan jangan login ke kuis abal-abal.",
+    brief: {
+      situasi: "Beberapa aplikasi dan kuis online di HP-mu meminta izin akses data.",
+      penonton: "Pembuat aplikasi atau situs pihak ketiga.",
+      dibutuhkan: "Hanya izin yang masuk akal dengan fungsi aplikasinya.",
+      tugas: "Tandai 🚩 permintaan izin yang berlebihan atau kuis pencuri data, dan biarkan yang wajar.",
     },
   },
 ];
@@ -229,5 +284,17 @@ const QZ = [
     pilihan: ["Klik untuk klaim", "Abaikan dan laporkan", "Teruskan ke teman"],
     benar: 1, // nomor jawaban benar (mulai dari 0)
     penjelasan: "Hadiah mendadak plus link pendek adalah ciri phishing.",
+  },
+  {
+    tanya: "Ada chat WA mengirim 'Undangan_Pernikahan.apk' atau 'Foto_Resi.apk'. Tindakanmu?",
+    pilihan: ["Unduh dan instal untuk melihat isinya", "Hapus, jangan pernah instal file .apk dari chat", "Teruskan ke grup keluarga"],
+    benar: 1,
+    penjelasan: "File .apk adalah aplikasi Android berbahaya yang bisa mencuri SMS OTP dan menguras rekening.",
+  },
+  {
+    tanya: "Aplikasi senter atau kalkulator gratis meminta izin akses Kontak & SMS. Sebaiknya?",
+    pilihan: ["Izinkan saja biar cepat", "Tolak dan hapus aplikasinya", "Izinkan lalu matikan nanti"],
+    benar: 1,
+    penjelasan: "Izin harus sesuai fungsi aplikasi. Senter/kalkulator tidak butuh akses Kontak atau SMS OTP.",
   },
 ];

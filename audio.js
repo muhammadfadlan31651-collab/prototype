@@ -5,11 +5,17 @@
 // Browser hanya mengizinkan suara setelah pemain menyentuh layar, jadi suara dimulai dari klik pertama.
 
 const MUTE_KEY = "awasdata.mute";
+const VOL_KEY = "awasdata.vol";
 const MUSIC_VOLUME = 0.45;   // volume musik latar (0 sampai 1)
 const SFX_VOLUME = 0.5;      // volume efek suara (0 sampai 1)
 
 let muted = false;
-try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch {}
+let masterVol = 0.75;
+try {
+  muted = localStorage.getItem(MUTE_KEY) === "1";
+  const sv = Number(localStorage.getItem(VOL_KEY));
+  if (!Number.isNaN(sv) && sv >= 0 && sv <= 1) masterVol = sv;
+} catch {}
 
 let audioCtx = null;   // "mesin suara" milik browser
 let master = null;     // pengatur volume utama (dipakai untuk mute)
@@ -74,6 +80,8 @@ const EFEK = {
     for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) tone("square", i % 2 ? 1180 : 880, t + k + i * 0.065, 0.06, v * 0.18);
   },
   hangup: (t, v) => { tone("sine", 480, t, 0.14, v * 0.6); tone("sine", 480, t + 0.2, 0.14, v * 0.6); tone("sine", 320, t + 0.4, 0.3, v * 0.6); },   // tutup telepon
+  pass:   (t, v) => [72, 76, 79, 84].forEach((m, i) => tone("triangle", hz(m), t + i * 0.09, 0.3, v * 0.9)),   // lulus level
+  gameover: (t, v) => [64, 60, 55, 50].forEach((m, i) => tone("sawtooth", hz(m), t + i * 0.13, 0.3, v * 0.45)), // game over
 };
 
 // Memutar satu efek suara. Contoh: bunyi("win")
@@ -89,7 +97,7 @@ function mulaiAudio() {
     if (!AudioContext) return;
     audioCtx = new AudioContext();
     master = audioCtx.createGain();
-    master.gain.value = muted ? 0 : 1;
+    master.gain.value = muted ? 0 : masterVol;
     master.connect(audioCtx.destination);
     // Siapkan derau acak sepanjang 0,1 detik
     noise = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
@@ -101,7 +109,7 @@ function mulaiAudio() {
   if (!musik) {
     musik = new Audio("music.mp3");
     musik.loop = true;
-    musik.volume = MUSIC_VOLUME;
+    musik.volume = MUSIC_VOLUME * masterVol;
     musik.muted = muted;
     musik.play().catch(() => {});   // kalau music.mp3 tidak ada, game tetap jalan tanpa musik
   }
@@ -120,12 +128,25 @@ function setMuted(nilai) {
   muted = nilai;
   try { localStorage.setItem(MUTE_KEY, nilai ? "1" : "0"); } catch {}
   if (musik) musik.muted = nilai;
-  if (master) master.gain.setTargetAtTime(nilai ? 0 : 1, audioCtx.currentTime, 0.03);
+  if (master) master.gain.setTargetAtTime(nilai ? 0 : masterVol, audioCtx.currentTime, 0.03);
   const tombol = $("btnMute");
-  tombol.textContent = nilai ? "🔇" : "🔊";
+  tombol.textContent = nilai || masterVol === 0 ? "🔇" : "🔊";
   tombol.title = nilai ? "Nyalakan musik" : "Matikan musik";
   tombol.setAttribute("aria-label", tombol.title);
   tombol.setAttribute("aria-pressed", String(nilai));
+}
+function setMasterVolume(nilai) {
+  masterVol = Math.max(0, Math.min(1, nilai));
+  try { localStorage.setItem(VOL_KEY, String(masterVol)); } catch {}
+  if (masterVol > 0 && muted) muted = false;
+  if (musik) { musik.volume = MUSIC_VOLUME * masterVol; musik.muted = muted; }
+  if (master) master.gain.setTargetAtTime(muted ? 0 : masterVol, audioCtx.currentTime, 0.03);
+  setMuted(muted);
+}
+const volSlider = $("volSlider");
+if (volSlider) {
+  volSlider.value = String(Math.round(masterVol * 100));
+  volSlider.addEventListener("input", (e) => { mulaiAudio(); setMasterVolume(Number(e.target.value) / 100); });
 }
 $("btnMute").onclick = () => { mulaiAudio(); setMuted(!muted); };
 setMuted(muted);
@@ -140,5 +161,5 @@ document.addEventListener("visibilitychange", () => {
 // Bunyi "klik" untuk semua tombol, kecuali yang sudah punya suara sendiri
 // (tombol aksi, pilihan Level Bos, dan pilihan kuis).
 document.addEventListener("click", (e) => {
-  if (e.target.closest(".btn-3d:not([data-act]):not([data-b]):not(.qo), .demo-chip")) bunyi("click");
+  if (e.target.closest(".btn-3d:not([data-act]):not([data-b]):not(.qo), .demo-chip:not(.locked)")) bunyi("click");
 }, true);

@@ -11,32 +11,36 @@
 const $ = (id) => document.getElementById(id);
 
 // ---------- 1. Penyimpanan & status game ----------
-const SAVE_KEY = "awasdata.v1";   // kunci penyimpanan koin & barang toko di browser
+const SAVE_KEY = "awasdata.v1";   // kunci penyimpanan nama & karakter di browser
 const EDU_KEY = "awasdata.edu";   // kunci penyimpanan lencana
 
 // Ambil data tersimpan (kalau ada). Kalau belum ada, pakai nilai awal.
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch {}
 const store = saved || {
-  coins: 0,
-  owned: ["s0", "h0", "a0"],                                   // barang yang sudah dimiliki
-  eq: { char: "c0", shirt: "s0", hair: "h0", acc: "a0" },      // barang yang sedang dipakai
+  owned: ["s0", "h0", "a0"],
+  eq: { char: "c0", shirt: "s0", hair: "h0", acc: "a0" },
+  nick: "",
+  nickAsked: false,
 };
 store.eq.char = store.eq.char || "c0";
+if (!Array.isArray(store.owned)) store.owned = ["c0", "s0", "h0", "a0"];
 if (!store.owned.includes("c0")) store.owned.push("c0");
+if (typeof store.nick !== "string") store.nick = "";
+store.nickAsked = Boolean(store.nickAsked || store.nick);
 
-// Lencana yang pernah didapat
-const edu = { badges: [] };
+// Lencana & progres level yang pernah dibuka
+const edu = { badges: [], unlocked: 0 };
 try { Object.assign(edu, JSON.parse(localStorage.getItem(EDU_KEY)) || {}); } catch {}
+edu.unlocked = Number(edu.unlocked) || 0;
+const isDemoMode = new URLSearchParams(location.search).has("demo");
 
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ coins: game.coins, owned: store.owned, eq: store.eq })); } catch {} };
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ owned: store.owned, eq: store.eq, nick: store.nick, nickAsked: store.nickAsked })); } catch {} };
 const saveEdu = () => { try { localStorage.setItem(EDU_KEY, JSON.stringify(edu)); } catch {} };
 
 // Status game yang berubah selama bermain
 const game = {
   shields: 4,            // jumlah perisai Skor Privasi
-  coins: store.coins || 0,
-  koinDidapat: 0,        // koin yang didapat di permainan ini (ditampilkan di layar akhir)
   lvl: 0,                // nomor level sekarang (0 = Level 1)
   tool: "ink",           // alat sensor: "ink" (spidol) atau "blur"
   wm: 0,                 // watermark: 0 = tidak ada, 1 = "COPY", 2 = lengkap
@@ -60,7 +64,16 @@ let riwayat = { bintang: {}, sudah: {}, kuis: -1 };
 // Barang toko yang sedang dipakai untuk satu jenis ("char", "shirt", "hair", "acc")
 const eq = (tipe) => SHOP.find((x) => x.id === store.eq[tipe]);
 // Karakter pemain (dipakai di dokumen untuk nama, jenis kelamin, dll.)
-const P = () => eq("char");
+const escHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const P = () => {
+  const base = eq("char");
+  const nick = (store.nick || "").trim();
+  if (!nick) return base;
+  const safe = escHtml(nick);
+  return { ...base, nama: safe, rawNama: nick, ttd: safe };
+};
+const displayName = () => P().rawNama || P().nama;
+const kurirText = () => store.nick ? `Paket untuk ${store.nick} sampai! Apa yang kamu lakukan?` : "Paketmu sampai! Apa yang kamu lakukan?";
 
 // Memasang gambar SVG ke sebuah elemen. Untuk karakter Rani, warna baju & rambut
 // diganti sesuai pilihan di toko, dan aksesori (topi dll.) ditempel di atasnya.
@@ -108,16 +121,10 @@ function typeLine(el, text, speed = 22) {
   }, speed);
 }
 
-function setCoins(n) { game.coins = n; $("coinCount").textContent = n; persist(); }
-
-// Efek BENAR: tambah koin + hujan bintang/confetti
-function winFx(bonus) {
+// Efek BENAR: bunyi menang + hujan bintang/confetti
+function winFx() {
   bunyi("win");
-  game.koinDidapat += bonus;
-  setCoins(game.coins + bonus);
-  const pill = $("coinPill");
-  pill.classList.remove("jump"); void pill.offsetWidth; pill.classList.add("jump"); // (void ... = mengulang animasi)
-  const layer = $("confettiLayer"), icons = ["⭐", "✨", "🪙", "🎉", "🌟"];
+  const layer = $("confettiLayer"), icons = ["⭐", "✨", "🛡️", "🎉", "🌟"];
   for (let i = 0; i < 18; i++) {
     const piece = document.createElement("span");
     piece.className = "confetti-piece";
@@ -152,13 +159,46 @@ function showScene(id) {
   document.querySelectorAll(".scene").forEach((s) => s.classList.remove("active"));
   $(id).classList.add("active");
   game.scene = id; game.busy = false;
+  if (id === "scene-doc") unlockStage(game.lvl + 1);
+  if (id === "scene-boss") unlockStage(LV.length + 1);
+  if (id === "scene-quiz") unlockStage(LV.length + 2);
   if (id === "scene-0") startScene0();
   if (id === "scene-doc") renderLevel();
   if (id === "scene-boss") startBoss();
+  syncDock();
 }
+
+function syncNickUI() {
+  const nick = (store.nick || "").trim();
+  $("mascot0Text").textContent = nick ? `Hai ${nick}! Yuk jaga data pribadimu!` : "Hai! Yuk jaga data pribadimu!";
+  $("btnNick").textContent = nick ? `✏️ ${nick}` : "✏️ Nama Panggilan";
+}
+
+function openNickModal() {
+  $("nickInput").value = store.nick || "";
+  $("nickModal").classList.remove("hidden");
+  after(() => $("nickInput").focus(), 40);
+}
+
+function saveNick(val) {
+  store.nick = val.replace(/\s+/g, " ").trim().slice(0, 20);
+  store.nickAsked = true;
+  persist();
+  syncNickUI();
+  $("nickModal").classList.add("hidden");
+  if (game.scene === "scene-0") startScene0();
+}
+
+$("btnNick").addEventListener("click", openNickModal);
+$("nickForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveNick($("nickInput").value);
+});
+$("nickSkip").addEventListener("click", () => saveNick(""));
 
 // ---------- 3. Adegan pembuka: kurir mengantar paket ----------
 function startScene0() {
+  syncNickUI();
   const kurir = $("rigKurir0"), rani = $("rigRani0"), tok = $("onoTok"), bubble = $("bubbleKurir");
   // Reset semua animasi dulu
   kurir.classList.remove("anim-walk", "anim-knock", "anim-nod"); rani.classList.remove("anim-wave");
@@ -168,11 +208,13 @@ function startScene0() {
   after(() => { kurir.classList.add("anim-knock"); ono(tok, "TOK TOK!"); }, 700);
   after(() => {
     kurir.classList.add("anim-nod"); rani.classList.add("anim-wave"); bubble.classList.add("show");
-    typeLine($("textKurir"), "Paketmu sampai! Apa yang kamu lakukan?");
+    typeLine($("textKurir"), kurirText());
   }, 1450);
 }
 $("btnTerimaPaket").addEventListener("click", () => {
-  winFx(10);
+  if (game.busy) return;
+  game.busy = true;
+  winFx();
   after(() => { game.lvl = 0; showScene("scene-doc"); }, 450);
 });
 
@@ -193,7 +235,7 @@ function renderLevel() {
       <button class="tool ${game.tool === "ink" ? "on" : ""}" data-t="ink">⬛ Spidol</button>
       <button class="tool ${game.tool === "blur" ? "on" : ""}" data-t="blur">🌫️ Blur</button>
       ${lv.wm ? '<button class="tool" id="btnWm">🏷️ Watermark</button>' : ""}
-      <button class="tool" id="btnHint">💡 5🪙</button></div>
+      <button class="tool" id="btnHint">💡 Petunjuk</button></div>
     <div class="act-row">${lv.acts.map((a) => `<button class="btn-3d ${a.warna}" data-act="${a.aksi}"><span>${a.ikon}</span><span>${a.teks}</span></button>`).join("")}</div>`;
 
   // Level 5 (mode bendera): alat spidol/blur disembunyikan
@@ -223,37 +265,68 @@ $("docControls").addEventListener("click", (e) => {
   if (action) return act(action.dataset.act);
   if (!tool) return;
   if (tool.id === "btnHint") return hint();
-  if (tool.id === "btnWm") return cycleWm(tool);
+  if (tool.id === "btnWm") return openWmPicker();
   // Ganti alat (spidol / blur)
   bunyi("tool");
   game.tool = tool.dataset.t;
   document.querySelectorAll(".tool[data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === game.tool));
 });
 
-// Tombol Watermark: bergantian tidak ada -> "COPY" -> watermark lengkap
-function cycleWm(btn) {
-  bunyi("stamp");
-  game.wm = (game.wm + 1) % 3;
-  const stage = $("docStage"), old = stage.querySelector(".wm");
-  if (old) old.remove();
-  if (game.wm) {
-    const text = game.wm === 1 ? "COPY" : (LV[game.lvl].wmText || "HANYA UNTUK<br>LOMBA AKSARA<br>12-12-2026");
-    stage.insertAdjacentHTML("beforeend", `<div class="wm">${text}</div>`);
-  }
-  btn.textContent = ["🏷️ Watermark", "🏷️ Watermark: COPY", "🏷️ Watermark ✔"][game.wm];
-  btn.classList.toggle("on", game.wm > 0);
+// Pilih Watermark: pemain memilih teks watermark agar paham mana yang aman
+function openWmPicker() {
+  if (game.busy) return;
+  const lv = LV[game.lvl];
+  const labelWrong = (lv.wmWrong || "MILIK PRIBADI<br>JANGAN DISEBAR").replace(/<br>/g, " ");
+  const labelRight = (lv.wmText || "HANYA UNTUK<br>LOMBA AKSARA<br>12-12-2026").replace(/<br>/g, " ");
+  const opsi = [
+    { val: 1, label: '📄 "COPY"' },
+    { val: 2, label: `⚠️ "${labelWrong}"` },
+    { val: 3, label: `🏷️ "${labelRight}"` },
+  ].sort(() => Math.random() - 0.5);
+  opsi.push({ val: 0, label: "🚫 Tanpa Watermark" });
+
+  panel(
+    `<h4>🏷️ Pilih Watermark</h4><p>Pilih watermark paling aman sebelum mengirim dokumen:</p><div class="wm-opts">${opsi
+      .map((o) => `<button type="button" class="tool wm-opt ${game.wm === o.val ? "on" : ""}" data-wm-opt="${o.val}">${o.label}</button>`)
+      .join("")}</div>`,
+    "✖ Batal",
+  );
 }
 
-// Petunjuk (biaya 5 koin): membuat satu bagian berbahaya berkedip
+function applyWm(val) {
+  bunyi("stamp");
+  game.wm = val;
+  const stage = $("docStage"), old = stage.querySelector(".wm");
+  if (old) old.remove();
+  const lv = LV[game.lvl];
+  if (val > 0) {
+    const text = val === 1 ? "COPY" : val === 2 ? (lv.wmWrong || "MILIK PRIBADI<br>JANGAN DISEBAR") : (lv.wmText || "HANYA UNTUK<br>LOMBA AKSARA<br>12-12-2026");
+    stage.insertAdjacentHTML("beforeend", `<div class="wm">${text}</div>`);
+  }
+  const btn = $("btnWm");
+  if (btn) {
+    btn.textContent = ["🏷️ Watermark", "🏷️ Watermark: COPY", "🏷️ Watermark: Umum", "🏷️ Watermark ✔"][val];
+    btn.classList.toggle("on", val > 0);
+  }
+  $("eduPanel").classList.add("hidden");
+}
+
+$("eduBody").addEventListener("click", (e) => {
+  const opt = e.target.closest("[data-wm-opt]");
+  if (opt) applyWm(+opt.dataset.wmOpt);
+});
+
+// Petunjuk: membuat satu bagian berbahaya berkedip
 function hint() {
   if (game.busy) return;
-  bunyi(game.coins >= 5 ? "hint" : "wrong");
   const stage = $("docStage");
   // Cari bagian "wajib" yang belum ditutup; kalau tidak ada, cari bagian "sebaiknya"
   const target = stage.querySelector('.z[data-r="w"]:not(.cv)') || stage.querySelector('.z[data-r="s"]:not(.cv)');
-  if (game.coins < 5) return typeLine($("docSay"), "Koinmu belum cukup untuk petunjuk. Kumpulkan dulu, ya!");
-  if (!target) return typeLine($("docSay"), "Semua data penting sudah tertutup. Mantap!");
-  setCoins(game.coins - 5);
+  if (!target) {
+    bunyi("hint");
+    return typeLine($("docSay"), "Semua data penting sudah tertutup. Mantap!");
+  }
+  bunyi("hint");
   target.classList.add("hint");
   typeLine($("docSay"), "Nah, bagian yang berkedip itu berbahaya kalau terlihat!");
 }
@@ -261,17 +334,25 @@ $("mascotDoc").addEventListener("click", hint);
 
 // Menghitung hasil sensor pemain: bagian mana yang terlewat, berlebihan, dll.
 function judge() {
+  const isFlag = !!LV[game.lvl].flag;
   const hasil = {
-    wajib: [],      // bagian "wajib" yang belum ditutup
-    sebaiknya: [],  // bagian "sebaiknya" yang belum ditutup
-    berlebihan: [], // bagian yang dibutuhkan penerima tapi ikut ditutup
-    benar: 0,       // jumlah bagian wajib/sebaiknya yang sudah ditutup
-    amanTertutup: 0 // jumlah bagian aman yang ikut ditutup
+    wajib: [],        // bagian "wajib" yang belum ditutup
+    sebaiknya: [],    // bagian "sebaiknya" yang belum ditutup
+    berlebihan: [],   // bagian yang dibutuhkan penerima tapi ikut ditutup
+    salahTandai: [],  // (khusus mode bendera) pesan/izin aman yang keliru ditandai 🚩
+    benar: 0,         // jumlah bagian wajib/sebaiknya yang sudah ditutup
+    amanTertutup: 0   // jumlah bagian aman yang ikut ditutup (mode sensor dokumen)
   };
   $("docStage").querySelectorAll(".z").forEach((zone) => {
     const peran = zone.dataset.r, tertutup = zone.classList.contains("cv");
     if (peran === "n") { if (tertutup) hasil.berlebihan.push(zone); return; }
-    if (peran === "a") { if (tertutup) hasil.amanTertutup++; return; }
+    if (peran === "a") {
+      if (tertutup) {
+        if (isFlag) hasil.salahTandai.push(zone);
+        else hasil.amanTertutup++;
+      }
+      return;
+    }
     if (tertutup) hasil.benar++;
     else if (peran === "w") hasil.wajib.push(zone);
     else hasil.sebaiknya.push(zone);
@@ -288,25 +369,29 @@ function act(kind) {
 
   // Catat aksi untuk lencana
   if (kind === "shred") riwayat.sudah.shred = 1;
-  if (LV[game.lvl].wm && game.wm === 2 && kind !== "shred") riwayat.sudah.wm = 1;
+  if (LV[game.lvl].wm && game.wm === 3 && kind !== "shred") riwayat.sudah.wm = 1;
 
-  const lv = LV[game.lvl], hasil = judge();
+  const lv = LV[game.lvl], isFlag = !!lv.flag, hasil = judge();
   let ok = true, title, lines = [], pct = 0;
-  let gain = hasil.benar * 5;   // 5 koin untuk tiap bagian yang benar ditutup
 
   // Beri tanda pada dokumen: merah = salah/terlewat, hijau = benar
   $("docStage").querySelectorAll(".z").forEach((zone) => {
     const peran = zone.dataset.r, tertutup = zone.classList.contains("cv");
-    const salah = peran === "n" ? tertutup : peran !== "a" && !tertutup;
-    const betul = peran === "n" ? !tertutup : peran !== "a" && tertutup;
+    const salah = isFlag
+      ? (peran === "a" ? tertutup : !tertutup)
+      : (peran === "n" ? tertutup : peran !== "a" && !tertutup);
+    const betul = isFlag
+      ? (peran === "a" ? !tertutup : tertutup)
+      : (peran === "n" ? !tertutup : peran !== "a" && tertutup);
     zone.classList.toggle("rv-bad", kind !== "shred" && salah);
     zone.classList.toggle("rv-good", betul);
   });
 
   // Penilaian watermark (khusus level yang punya tombol Watermark)
   if (lv.wm && kind !== "shred") {
-    if (game.wm === 2) { gain += 15; lines.push("🏷️ Watermark tepat (tujuan + tanggal): +15 koin."); }
-    else if (game.wm === 1) { gain += 3; lines.push("🏷️ Watermark 'COPY' terlalu lemah. Tambahkan tujuan dan tanggal."); }
+    if (game.wm === 3) { lines.push("🏷️ Watermark tepat (tujuan spesifik + tanggal)."); }
+    else if (game.wm === 2) { lines.push("🏷️ Watermark kurang spesifik (belum ada tujuan penerima & tanggal)."); }
+    else if (game.wm === 1) { lines.push("🏷️ Watermark 'COPY' terlalu lemah. Tambahkan tujuan spesifik dan tanggal."); }
     else lines.push("🏷️ Belum ada watermark, jadi fotonya bisa dipakai ulang untuk hal lain.");
   }
 
@@ -314,46 +399,47 @@ function act(kind) {
     // Resi disobek = pilihan paling aman
     $("docStage").insertAdjacentHTML("beforeend", '<div class="resi-torn-fx"><span class="torn-l">RESI</span><span class="torn-r">SOBEK!</span></div>');
     ono($("onoDoc"), "SREEET!");
-    gain += 20;
-    title = `Benar! +${gain} Koin 🎉`;
+    title = "Benar! 🎉";
     lines.push("Resi disobek kecil-kecil, jadi penipu gagal membaca datamu.");
     if (hasil.wajib.length) lines.push("Tips: kalau resi mau difoto atau dibagikan, sensor dulu bagian wajibnya.");
   } else {
     // Catat jenis data yang bocor (dipakai Level Bos)
     [...hasil.wajib, ...hasil.sebaiknya].forEach((zone) => zone.dataset.k && game.leaked.add(zone.dataset.k));
-    pct = Math.min(100, hasil.wajib.length * 30 + hasil.sebaiknya.length * 10);   // "profil penipu"
+    pct = Math.min(100, hasil.wajib.length * 30 + hasil.sebaiknya.length * 10 + hasil.salahTandai.length * 15);   // "profil penipu"
 
-    if (hasil.wajib.length) {
-      // Ada data wajib yang lolos = data bocor
+    if (hasil.wajib.length || hasil.salahTandai.length >= 2) {
+      // Ada data wajib lolos, atau salah menandai >= 2 pesan aman di mode bendera
       ok = false;
-      title = "Waduh! Data Bocor 😱";
+      title = hasil.wajib.length ? "Waduh! Data Bocor 😱" : "Terlalu Banyak Salah Tandai! 😅";
       hasil.wajib.slice(0, 2).forEach((zone) => lines.push("• " + zone.dataset.l));
       if (hasil.wajib.length > 2) lines.push(`• …dan ${hasil.wajib.length - 2} data wajib lain ikut lolos.`);
       hasil.sebaiknya.slice(0, 1).forEach((zone) => lines.push("• (Sebaiknya ditutup) " + zone.dataset.l));
-      gain = Math.floor(gain / 2);
-    } else if (hasil.sebaiknya.length || hasil.berlebihan.length) {
-      title = `Hampir aman! +${gain} Koin ⭐`;
+      hasil.salahTandai.slice(0, 2).forEach((zone) => lines.push("• (Keliru ditandai) " + (zone.dataset.l || "Pesan ini sebenarnya aman/resmi.")));
+    } else if (hasil.sebaiknya.length || hasil.berlebihan.length || hasil.salahTandai.length) {
+      title = "Hampir aman! ⭐";
       hasil.sebaiknya.slice(0, 2).forEach((zone) => lines.push("• " + zone.dataset.l));
+      hasil.salahTandai.slice(0, 1).forEach((zone) => lines.push("• (Keliru ditandai) " + (zone.dataset.l || "Pesan ini sebenarnya aman/resmi.")));
     } else {
-      gain += 20;
-      title = `Sempurna! +${gain} Koin 🌟`;
+      title = "Sempurna! 🌟";
       lines.push("Semua data penting tertutup. Aman diposting atau dibuang!");
     }
-    if (hasil.wajib.length || hasil.sebaiknya.length) lines.push("🔴 Bagian yang terlewat ditandai merah di dokumen.");
+    if (hasil.wajib.length || hasil.sebaiknya.length || hasil.salahTandai.length) lines.push("🔴 Bagian yang terlewat atau keliru ditandai merah di dokumen.");
     if (kind === "throw" && !ok) lines.push("Orang lewat memotret resi utuh di tong sampah.");
   }
 
   // Bagian yang dibutuhkan penerima tapi ikut ditutup = berlebihan
-  game.nc = kind === "shred" ? 0 : hasil.berlebihan.length;
-  if (game.nc) hasil.berlebihan.slice(0, 2).forEach((zone) => lines.push("• Terlalu berlebihan: " + zone.dataset.l));
+  game.nc = kind === "shred" ? 0 : (hasil.berlebihan.length + hasil.salahTandai.length);
+  if (hasil.berlebihan.length) hasil.berlebihan.slice(0, 2).forEach((zone) => lines.push("• Terlalu berlebihan: " + zone.dataset.l));
   if (hasil.amanTertutup > 2) lines.push(`Catatan: ${hasil.amanTertutup} bagian aman ikut ditutup. Tak masalah, tapi fokuskan pada data sensitif.`);
 
   // Reaksi Rani + efek
   setExpr($("raniDoc"), ok ? "happy" : "shocked");
-  $("raniSay").textContent = ok ? "Mantap, datanya aman!" : "Gawat, datanya bocor!";
+  $("raniSay").textContent = ok
+    ? (isFlag ? "Mantap, jebakannya ketahuan!" : "Mantap, datanya aman!")
+    : (isFlag ? "Waduh, hati-hati memeriksa pesan!" : "Gawat, datanya bocor!");
   ono($("onoDoc"), ok ? "TING!" : "AWAS!");
   if (!ok) wrongFx();
-  if (gain) winFx(gain);
+  else winFx();
 
   after(() => showResult(ok, title, lines, pct, lv.fact), 650);
 }
@@ -362,10 +448,10 @@ function act(kind) {
 function showResult(ok, title, lines, pct, fact) {
   const lv = LV[game.lvl];
 
-  // Level 5 memakai kata-kata yang berbeda
+  // Level 5+ memakai kata-kata yang berbeda
   if (lv.flag) {
     title = title.replace("Waduh! Data Bocor 😱", "Kamu terkecoh! 😱");
-    lines = lines.map((l) => l.replace("Semua data penting tertutup. Aman diposting atau dibuang!", "Semua pesan penipuan berhasil kamu kenali!"));
+    lines = lines.map((l) => l.replace("Semua data penting tertutup. Aman diposting atau dibuang!", "Semua pesan jebakan berhasil kamu kenali!"));
   }
 
   // Bintang: 3 = sempurna, 2 = aman tapi kurang rapi, 1 = data bocor
@@ -411,18 +497,19 @@ const zoneText = (zone) => zone.querySelector("svg.sig") ? "✍️ Tanda tangan"
 
 // Pembahasan: daftar semua bagian dokumen, benar atau terlewat
 function showReview() {
-  const isFlag = LV[game.lvl].flag;
+  const isFlag = !!LV[game.lvl].flag;
   const namaPeran = { w: "Wajib ditutup", s: "Sebaiknya ditutup", a: "Aman", n: "Dibutuhkan penerima" };
   const rows = [...$("docStage").querySelectorAll(".z")].map((zone) => {
     const peran = zone.dataset.r, tertutup = zone.classList.contains("cv");
-    const tanda = peran === "a" ? "➖" : peran === "n" ? (tertutup ? "⚠️" : "✅") : tertutup ? "✅" : "❌";
-    const alasan = peran === "a" ? "Aman dibiarkan, tidak bisa disalahgunakan."
+    const tanda = peran === "a" ? (isFlag ? (tertutup ? "❌" : "✅") : "➖") : peran === "n" ? (tertutup ? "⚠️" : "✅") : tertutup ? "✅" : "❌";
+    const alasan = peran === "a"
+      ? (isFlag ? ((tertutup ? "Keliru ditandai. " : "Tepat dibiarkan. ") + (zone.dataset.l || "Pesan ini aman/resmi.")) : "Aman dibiarkan, tidak bisa disalahgunakan.")
       : peran === "n" ? (tertutup ? "Terlalu berlebihan. " : "Tepat dibiarkan. ") + zone.dataset.l
       : zone.dataset.l;
-    const label = isFlag ? (peran === "a" ? "Pesan asli" : "Pesan penipuan") : namaPeran[peran];
+    const label = isFlag ? (peran === "a" ? "Aman / Asli" : "Jebakan / Berbahaya") : namaPeran[peran];
     return `<p>${tanda} <b>${zoneText(zone)}</b><br><small>${label}: ${alasan}</small></p>`;
   }).join("");
-  panel(`<h4>🔍 Pembahasan ${LV[game.lvl].tag}</h4><small>✅ benar · ❌ terlewat · ➖ tidak perlu</small>${rows}`);
+  panel(`<h4>🔍 Pembahasan ${LV[game.lvl].tag}</h4><small>✅ benar · ❌ terlewat / keliru · ➖ tidak perlu</small>${rows}`);
 }
 
 // Sisi Penipu: apa yang berhasil dicuri penipu dari bagian yang belum ditutup
@@ -443,20 +530,35 @@ function showSpy() {
 
 // ---------- 6. Level Bos: telepon penipu ----------
 function startBoss() {
-  // Penipu "tahu" data pemain kalau nama+alamat+telp (2 dari 3) atau NIK bocor di level sebelumnya
-  const knows = ["nama", "alamat", "telp"].filter((k) => game.leaked.has(k)).length >= 2 || game.leaked.has("nik");
+  const hasNama = game.leaked.has("nama");
+  const hasAlamat = game.leaked.has("alamat");
+  const hasTelp = game.leaked.has("telp");
+  const hasNik = game.leaked.has("nik");
+  const bocorLabel = [
+    hasNama && "nama",
+    hasAlamat && "alamat",
+    hasTelp && "no. HP",
+    hasNik && "NIK",
+  ].filter(Boolean);
+  const knows = bocorLabel.length >= 2 || hasNik || (hasNama && hasAlamat);
   game.knows = knows;
   setTimeout(() => bunyi("ring"), 300);   // telepon berdering
 
   $("bossFb").classList.add("hidden");
-  $("bossSay").textContent = knows
-    ? `“Halo Kak ${P().nama}! Paket COD Rp241.300 ke Jl. Mawar No. 12 gagal dikirim. Sebutkan kode OTP sekarang untuk konfirmasi!”`
-    : "“Halo Kak! Ada paket COD Rp241.300 atas nama Anda. Sebutkan kode OTP supaya paket dikirim!”";
+  const sapaan = hasNama ? `Halo Kak ${displayName()}!` : "Halo Kak!";
+  const infoAlamat = hasAlamat
+    ? " Paket COD Rp241.300 ke Jl. Mawar No. 12 gagal dikirim."
+    : " Ada paket COD Rp241.300 atas nama Anda.";
+  const infoNik = hasNik ? " Data NIK 1271****0003 Anda juga terdata untuk verifikasi." : "";
+  $("bossSay").textContent = `“${sapaan}${infoAlamat}${infoNik} Sebutkan kode OTP sekarang untuk konfirmasi!”`;
+
   const know = $("bossKnow");
   know.className = "know" + (knows ? " bad" : "");
   know.textContent = knows
-    ? "⚠️ Penipu tahu namamu dan alamatmu karena data tadi bocor. Dia jadi terdengar meyakinkan!"
-    : "✅ Penipu hanya menebak-nebak karena datamu tadi aman.";
+    ? `⚠️ Penipu mengantongi data (${bocorLabel.join(", ")}) karena bocor di level sebelumnya. Dia jadi terdengar meyakinkan!`
+    : bocorLabel.length
+      ? `ℹ️ Penipu baru tahu sedikit (${bocorLabel.join(", ")}), belum cukup untuk menyamar penuh.`
+      : "✅ Penipu hanya menebak-nebak karena datamu tadi aman.";
   setExpr($("raniBoss"), knows ? "shocked" : "confused");
 
   $("bossOpts").classList.remove("hidden");
@@ -475,11 +577,16 @@ $("bossOpts").addEventListener("click", (e) => {
 
   if (button.dataset.b === "hang") {            // pilihan terbaik
     bunyi("hangup");
-    ok = true; title = "Hebat! +40 Koin 🛡️"; desc = "Kurir asli tidak pernah meminta OTP. Selalu cek lewat aplikasi resmi.";
-    winFx(40);
+    ok = true; title = "Hebat! 🛡️"; desc = "Kurir asli tidak pernah meminta OTP. Selalu cek lewat aplikasi resmi.";
+    winFx();
   } else if (button.dataset.b === "ask") {      // menguji penipu
-    if (game.knows) { ok = false; title = "Jebakan! 😱"; desc = "Dia menjawab benar karena datamu bocor, lalu kamu jadi percaya. Rugi!"; }
-    else { ok = true; title = "Lumayan! +10 Koin"; desc = "Dia salah menjawab. Tapi cara teraman tetap langsung menutup telepon."; winFx(10); }
+    if (game.leaked.has("nama") && game.leaked.has("alamat")) {
+      ok = false; title = "Jebakan! 😱"; desc = "Dia menjawab benar karena nama & alamatmu bocor tadi, lalu kamu jadi percaya. Rugi!";
+    } else if (game.knows) {
+      ok = false; title = "Tetap Berbahaya! ⚠️"; desc = "Dia menyebut sebagian datamu yang bocor untuk menekanmu agar percaya. Jangan ladeni—langsung tutup telepon!";
+    } else {
+      ok = true; title = "Lumayan! 👍"; desc = "Dia gagal menebak lengkap. Tapi cara teraman tetap langsung menutup telepon."; winFx();
+    }
   } else {                                      // memberikan OTP = salah
     ok = false; title = "OTP bocor! 🚨"; desc = "OTP dipakai untuk membobol akunmu. Jangan pernah membagikan OTP ke siapa pun.";
   }
@@ -502,8 +609,9 @@ const BADGES = [
   { ikon: "✂️", nama: "Tukang Sobek", dapat: () => riwayat.sudah.shred },
   { ikon: "🏷️", nama: "Ahli Watermark", dapat: () => riwayat.sudah.wm },
   { ikon: "🕵️", nama: "Detektif Data", dapat: () => riwayat.sudah.spy },
-  { ikon: "🎓", nama: "Juara Kuis", dapat: () => riwayat.kuis >= 4 },
+  { ikon: "🎓", nama: "Juara Kuis", dapat: () => riwayat.kuis >= QZ.length - 1 },
   { ikon: "🚩", nama: "Pemburu Phishing", dapat: () => riwayat.bintang[4] === 3 },
+  { ikon: "📲", nama: "Anti APK & Izin Jahat", dapat: () => riwayat.bintang[5] === 3 && riwayat.bintang[6] === 3 },
   { ikon: "🌟", nama: "Perfeksionis", dapat: () => LV.every((_, i) => riwayat.bintang[i] === 3) },
 ];
 
@@ -515,14 +623,18 @@ function showEnd(over) {
   showScene("scene-end");
   const s = game.shields;
   const rank = over ? "Perlu belajar lagi 📚" : s === 4 ? "Penjaga Data Emas 🥇" : s >= 2 ? "Penjaga Data Perak 🥈" : "Penjaga Data Pemula 🥉";
-  $("endTitle").textContent = over ? "Game Over! Skor Privasi habis" : "Misi Selesai!";
+  const namaAkhir = (store.nick || "").trim();
+  $("endTitle").textContent = over
+    ? (namaAkhir ? `Game Over, ${namaAkhir}! Skor Privasi habis` : "Game Over! Skor Privasi habis")
+    : (namaAkhir ? `Misi Selesai, ${namaAkhir}!` : "Misi Selesai!");
   setExpr($("raniEnd"), over ? "shocked" : "happy");
-  $("endStats").textContent = `${rank} · Perisai ${s}/4 · +${game.koinDidapat} koin · Data bocor: ${game.leaked.size} jenis`;
+  $("endStats").textContent = `${rank} · Perisai ${s}/4 · Data bocor: ${game.leaked.size} jenis`;
   $("endTips").innerHTML = [
     "Blur atau hitamkan data sebelum posting.",
     "Sobek resi kecil-kecil sebelum dibuang.",
     "Minta izin sebelum membagikan data atau wajah orang lain.",
-    "Tampilkan KTP seperlunya (4 digit akhir NIK) dan beri watermark.",
+    "Tampilkan KTP seperlunya (4 digit akhir NIK) dan beri watermark tujuan & tanggal.",
+    "Jangan instal file .apk dari chat dan tolak izin aplikasi yang tidak masuk akal.",
     "Jangan pernah membagikan OTP, meski si penelepon tahu namamu.",
   ].map((t) => `<li>${t}</li>`).join("");
 
@@ -538,9 +650,9 @@ function showEnd(over) {
     (riwayat.kuis >= 0 ? `<br><b>Kuis:</b> ${riwayat.kuis}/${QZ.length} benar` : "");
 }
 
-// Main lagi: kembalikan semuanya ke awal (koin & barang toko tetap tersimpan)
+// Main lagi: kembalikan semuanya ke awal
 function resetAll() {
-  game.shields = 4; game.koinDidapat = 0; game.lvl = 0; game.leaked = new Set();
+  game.shields = 4; game.lvl = 0; game.leaked = new Set();
   game.quizDone = false;
   riwayat = { bintang: {}, sudah: {}, kuis: -1 };
   document.querySelectorAll(".shield-pip").forEach((p) => { p.classList.remove("broken", "cracking"); p.classList.add("active"); });
@@ -573,54 +685,11 @@ $("quizBox").addEventListener("click", (e) => {
   const soal = QZ[game.q], benar = +pilihan.dataset.i === soal.benar;
   // Warnai pilihan: hijau = jawaban benar, merah = lainnya
   document.querySelectorAll(".qo").forEach((p) => p.classList.replace("btn-yellow", +p.dataset.i === soal.benar ? "btn-mint" : "btn-coral"));
-  if (benar) { riwayat.kuis++; winFx(10); } else bunyi("wrong");
-  $("qfb").innerHTML = `<p style="margin-top:8px"><b>${benar ? "Benar! +10 koin 🎉" : "Kurang tepat 😅"}</b><br><small>${soal.penjelasan}</small></p><button class="btn-3d btn-yellow btn-sm" id="qNext" style="margin:6px 0 0 auto;display:flex">${game.q + 1 < QZ.length ? "Lanjut ▶" : "Selesai 🏁"}</button>`;
+  if (benar) { riwayat.kuis++; winFx(); } else bunyi("wrong");
+  $("qfb").innerHTML = `<p style="margin-top:8px"><b>${benar ? "Benar! 🎉" : "Kurang tepat 😅"}</b><br><small>${soal.penjelasan}</small></p><button class="btn-3d btn-yellow btn-sm" id="qNext" style="margin:6px 0 0 auto;display:flex">${game.q + 1 < QZ.length ? "Lanjut ▶" : "Selesai 🏁"}</button>`;
 });
 
-// ---------- 8. Toko Gaya ----------
-function openShop() {
-  $("shop").classList.remove("hidden");
-  renderShop();
-}
-function renderShop() {
-  $("shopCoins").textContent = game.coins;
-  let html = "";
-  Object.keys(GROUP).forEach((tipe) => {
-    html += `<h5>${GROUP[tipe]}</h5>`;
-    SHOP.filter((x) => x.tipe === tipe).forEach((x) => {
-      const dimiliki = store.owned.includes(x.id), dipakai = store.eq[tipe] === x.id;
-      const gambar = tipe === "acc" ? (x.nilai || "∅") : tipe === "char" ? x.ikon : "";
-      const warna = tipe === "shirt" || tipe === "hair" ? "background:" + x.nilai : "";
-      const status = dipakai ? "Dipakai" : dimiliki ? "Pakai" : "🪙 " + x.harga;
-      html += `<button class="shop-item ${dipakai ? "on" : ""}" data-id="${x.id}"><span class="sw" style="${warna}">${gambar}</span>${x.label}<br>${status}</button>`;
-    });
-  });
-  $("shopGrid").innerHTML = html;
-  mountRig($("raniShop"));   // pratinjau karakter
-}
-$("shopGrid").addEventListener("click", (e) => {
-  const button = e.target.closest("[data-id]");
-  if (!button) return;
-  const item = SHOP.find((x) => x.id === button.dataset.id);
-
-  if (store.owned.includes(item.id)) bunyi("tool");              // sudah punya: tinggal dipakai
-  else if (game.coins < item.harga) {                            // koin kurang
-    bunyi("wrong");
-    button.classList.add("wiggle");
-    button.textContent = "Koin kurang!";
-    return after(renderShop, 700);
-  } else {                                                       // beli
-    bunyi("buy");
-    setCoins(game.coins - item.harga);
-    store.owned.push(item.id);
-  }
-  store.eq[item.tipe] = item.id;   // pakai barangnya
-  persist(); renderShop(); mountRani();
-});
-$("shopClose").addEventListener("click", () => { $("shop").classList.add("hidden"); mountRani(); });
-$("btnShop").addEventListener("click", openShop);
-$("btnShopEnd").addEventListener("click", openShop);
-$("coinPill").addEventListener("click", openShop);
+// ---------- 8. Main lagi ----------
 $("btnAgain").addEventListener("click", resetAll);
 
 // ---------- 9. Tombol demo & mode landscape ----------
@@ -628,13 +697,47 @@ $("btnAgain").addEventListener("click", resetAll);
 $("btnSkip").addEventListener("click", () => {
   clearTimers();
   if (game.activeEl && game.activeText) game.activeEl.textContent = game.activeText;
-  if (game.scene === "scene-0") { $("bubbleKurir").classList.add("show"); $("textKurir").textContent = "Paketmu sampai! Apa yang kamu lakukan?"; }
+  if (game.scene === "scene-0") { $("bubbleKurir").classList.add("show"); $("textKurir").textContent = kurirText(); }
 });
 
-// Tombol pilih adegan di bawah game (Pembuka, Lv 1-5, Kuis, Bos, Reset)
+// Kunci / buka tahap secara bertahap di navigasi bawah
+function stageOf(tujuan) {
+  if (tujuan === "0" || tujuan === "reset") return 0;
+  if (tujuan === "boss") return LV.length + 1;
+  if (tujuan === "quiz") return LV.length + 2;
+  return +tujuan;
+}
+function unlockStage(stage) {
+  if (stage > edu.unlocked) { edu.unlocked = stage; saveEdu(); }
+}
+function syncDock() {
+  document.querySelectorAll("[data-go]").forEach((b) => {
+    const tujuan = b.dataset.go;
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    const stage = stageOf(tujuan);
+    const locked = !isDemoMode && tujuan !== "reset" && stage > edu.unlocked;
+    const active =
+      (game.scene === "scene-0" && tujuan === "0") ||
+      (game.scene === "scene-doc" && +tujuan === game.lvl + 1) ||
+      (game.scene === "scene-boss" && tujuan === "boss") ||
+      (game.scene === "scene-quiz" && tujuan === "quiz");
+    b.classList.toggle("locked", locked);
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-disabled", String(locked));
+    b.title = locked ? "Selesaikan tahap sebelumnya untuk membuka" : "";
+    b.textContent = locked ? "🔒 " + b.dataset.label : b.dataset.label;
+  });
+}
+
+// Tombol pilih adegan di bawah game (Pembuka, Lv 1-7, Kuis, Bos, Reset)
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
   const tujuan = b.dataset.go;
   if (tujuan === "reset") return resetAll();
+  if (!isDemoMode && stageOf(tujuan) > edu.unlocked) {
+    bunyi("wrong");
+    b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle");
+    return;
+  }
   if (tujuan === "0") return showScene("scene-0");
   if (tujuan === "boss") return showScene("scene-boss");
   if (tujuan === "quiz") return startQuiz();
@@ -663,6 +766,7 @@ addEventListener("resize", applyLayout);
 
 // ---------- 10. Mulai game ----------
 mountAll();                  // pasang semua gambar karakter
-setCoins(game.coins);        // tampilkan jumlah koin
+syncNickUI();
 showScene("scene-0");        // mulai dari adegan pembuka
 applyLayout();               // atur portrait / landscape
+if (!store.nickAsked && !isDemoMode) openNickModal();

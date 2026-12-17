@@ -75,7 +75,6 @@
   }
 
   function openAuthScreen() {
-    byId("nickModal").classList.add("hidden");
     byId("mapModal").classList.add("hidden");
     byId("serverQuizModal").classList.add("hidden");
     byId("authPanel").classList.remove("hidden");

@@ -16,9 +16,6 @@
 <body>
   <!-- Panggung desktop terang hangat -->
   <main class="desktop-stage">
-    <div class="top-stage-bar">
-      <button type="button" class="demo-chip" id="btnLand"></button>
-    </div>
     <div class="game-viewport" id="gameViewport" role="application" aria-label="Game Edukasi Awas Data">
       <!-- Kilatan merah saat salah -->
       <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
@@ -29,6 +26,7 @@
       <header class="top-hud">
         <!-- 4 ikon perisai Skor Privasi -->
         <div class="shields-row" id="shieldsRow" aria-label="Skor Privasi 4 perisai">
+          <button type="button" class="hud-btn hud-btn-in" id="btnLand" aria-label="Ganti tampilan"></button>
           <span class="shield-pip active" data-shield="0" aria-hidden="true">
             <svg viewBox="0 0 32 36" fill="none">
               <path d="M16 3L4 8V17C4 25.5 9.5 31.5 16 34C22.5 31.5 28 25.5 28 17V8L16 3Z" fill="#3DDC97" stroke="#2B2D42" stroke-width="3"/>
@@ -56,13 +54,14 @@
         </div>
 
         <div class="hud-right">
-          <button type="button" class="skip-pill" id="btnSkip" title="Lewati animasi">⏭</button>
+          <button type="button" class="skip-pill hud-btn" id="btnSkip" title="Lewati animasi" aria-label="Lewati animasi">»</button>
           <!-- Tombol suara (teksnya diatur oleh audio.js) -->
-          <button type="button" class="skip-pill" id="btnMute"></button>
+          <button type="button" class="skip-pill hud-btn" id="btnMute"></button>
           <input type="range" id="volSlider" class="vol-slider" min="0" max="100" value="75" title="Atur volume" aria-label="Pengatur volume" />
-          <button type="button" class="skip-pill" id="btnOpenMap" title="Peta Level & Kuis">🗺️</button>
-          <button type="button" class="skip-pill" id="btnOpenBoard" title="Leaderboard">🏆</button>
-          <button type="button" class="skip-pill hidden" id="btnUserOut" title="Keluar akun">🚪</button>
+          <button type="button" class="skip-pill hud-btn" id="btnReset" title="Mulai ulang" aria-label="Mulai ulang">↻</button>
+          <button type="button" class="skip-pill hud-pill" id="btnOpenMap" title="Peta Level &amp; Kuis" aria-label="Peta Level &amp; Kuis">Peta</button>
+          <button type="button" class="skip-pill hud-pill" id="btnOpenBoard" title="Leaderboard" aria-label="Leaderboard">Skor</button>
+          <button type="button" class="skip-pill hud-pill hidden" id="btnUserOut" title="Keluar akun" aria-label="Keluar akun">Keluar</button>
         </div>
       </header>
 
@@ -105,7 +104,6 @@
           <div class="svg-rig mascot-rig" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-mascot">
             <p id="mascot0Text">Hai! Yuk jaga data pribadimu!</p>
-            <button type="button" class="nick-edit-btn" id="btnNick">✏️ Nama Panggilan</button>
           </div>
         </div>
 
@@ -126,7 +124,7 @@
         <!-- Tombol 3D besar bulat di bawah -->
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
-            <span>📦</span>
+            
             <span>Terima Paket!</span>
           </button>
         </div>
@@ -139,7 +137,7 @@
           <div class="lawn-ground" style="top:560px"></div>
         </div>
         <div class="level-tag" id="levelTag"></div>
-        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk">
+        <div class="mascot-top-hint" id="mascotDoc" style="top:92px;cursor:pointer" title="Petunjuk (1x per level)">
           <div class="svg-rig mascot-rig-sm" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-hint"><p id="docSay"></p></div>
         </div>
@@ -153,11 +151,11 @@
           <div id="rcLines"></div>
           <div class="meter"><span>Profil penipu</span><div class="meter-bar"><i id="meterFill"></i></div><b id="meterPct"></b></div>
           <p class="fact" id="rcFact"></p>
-          <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">🔍 Pembahasan</button><button class="tool" id="btnSpy">🕵️ Sisi Penipu</button></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut ▶</button>
+          <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">Pembahasan</button><button class="tool" id="btnSpy">Sisi Penipu</button></div>
+          <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut</button>
         </div>
         <!-- Jendela kecil: kartu misi, Pembahasan, Sisi Penipu (isinya diisi oleh game.js) -->
-        <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">✖ Tutup</button></div>
+        <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">Tutup</button></div>
       </section>
 
       <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
@@ -165,7 +163,7 @@
         <div class="scenery-yard" aria-hidden="true"><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div><div class="lawn-ground" style="top:560px"></div></div>
         <div class="level-tag">Level Bos · Telepon Penipu</div>
         <div class="phone-card">
-          <div class="caller">📞 "Kurir PaketKilat" <small>nomor tak dikenal</small></div>
+          <div class="caller">"Kurir PaketKilat" <small>nomor tak dikenal</small></div>
           <p id="bossSay"></p>
           <div class="know" id="bossKnow"></div>
         </div>
@@ -173,7 +171,7 @@
         <div class="bottom-controls center-btns" id="bossOpts"></div>
         <div class="feedback-banner hidden" id="bossFb">
           <div class="fb-text"><strong id="bossFbT"></strong><p id="bossFbD"></p></div>
-          <button type="button" class="btn-3d btn-yellow btn-sm" id="bossNext"><span>🏁</span><span>Hasil</span></button>
+          <button type="button" class="btn-3d btn-yellow btn-sm" id="bossNext"><span>Hasil</span></button>
         </div>
       </section>
 
@@ -188,25 +186,9 @@
           <div id="eduEnd" class="edu-end"></div>
         </div>
         <div class="bottom-controls center-btns">
-          <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>🔄</span><span>Main Lagi</span></button>
+          <button type="button" class="btn-3d btn-mint" id="btnAgain"><span>Main Lagi</span></button>
         </div>
       </section>
-
-      <!-- ============ NAMA PANGGILAN (SEBELUM MAIN) ============ -->
-      <div class="shop hidden" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
-        <div class="shop-card nick-card">
-          <div class="svg-rig mascot-rig nick-mascot" data-asset="assets/mascot-gembok.svg"></div>
-          <h3 id="nickTitle">Siapa nama panggilanmu?</h3>
-          <p class="nick-note">Pakai nama panggilan atau nama samaran ya, biar tetap aman!</p>
-          <form id="nickForm">
-            <input type="text" class="nick-input" id="nickInput" maxlength="20" placeholder="Contoh: Raka / Penjaga Data" autocomplete="off" />
-            <div class="nick-actions">
-              <button type="submit" class="btn-3d btn-yellow btn-sm" id="nickSave"><span>✔️</span><span>Simpan &amp; Main</span></button>
-              <button type="button" class="btn-3d btn-mint btn-sm" id="nickSkip"><span>🎭</span><span>Pakai Nama Karakter</span></button>
-            </div>
-          </form>
-        </div>
-      </div>
 
       <!-- ============ LAYAR MASUK & DAFTAR (USERNAME SAJA) ============ -->
       <div class="shop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -223,8 +205,8 @@
               <p id="authMsg" class="addon-msg hidden" role="alert"></p>
 
               <div class="addon-btn-row">
-                <button type="submit" id="btnAuthLogin" class="btn-3d btn-yellow btn-sm"><span>🔑</span><span>Masuk</span></button>
-                <button type="button" id="btnAuthRegister" class="btn-3d btn-mint btn-sm"><span>✨</span><span>Daftar</span></button>
+                <button type="submit" id="btnAuthLogin" class="btn-3d btn-yellow btn-sm"><span>Masuk</span></button>
+                <button type="button" id="btnAuthRegister" class="btn-3d btn-mint btn-sm"><span>Daftar</span></button>
               </div>
             </form>
           </div>
@@ -239,19 +221,19 @@
               <h3 id="mapGreeting">Halo, Pemain!</h3>
               <p id="mapSub" class="addon-note">Pilih level kuis atau mainkan cerita Awas Data!</p>
             </div>
-            <button type="button" id="btnCloseMap" class="tool">✖</button>
+            <button type="button" id="btnCloseMap" class="tool" aria-label="Tutup peta">Tutup</button>
           </div>
 
           <div class="addon-tabs">
-            <button type="button" id="tabPeta" class="tool on">🗺️ Peta Level</button>
-            <button type="button" id="tabBoard" class="tool">🏆 Top 10 Skor</button>
+            <button type="button" id="tabPeta" class="tool on">Peta Level</button>
+            <button type="button" id="tabBoard" class="tool">Top 10 Skor</button>
           </div>
 
           <div id="panePeta">
             <p id="mapWarn" class="addon-msg addon-warn hidden" role="status"></p>
             <div id="serverLevelGrid" class="addon-levels"></div>
             <button type="button" id="btnPlayStory" class="btn-3d btn-yellow btn-sm addon-full" style="margin-top:10px">
-              <span>📦</span><span>Mainkan Cerita Awas Data!</span>
+              <span>Mainkan Cerita Awas Data!</span>
             </button>
           </div>
 
@@ -283,7 +265,7 @@
             <div class="addon-quiz-hud">
               <span id="sqLevelPill" class="addon-pill">Level 1</span>
               <span id="sqProgPill" class="addon-pill">1/5</span>
-              <span id="sqLives" class="addon-lives">❤️❤️❤️</span>
+              <span id="sqLives" class="addon-lives"></span>
               <span id="sqScore" class="addon-pill">Skor: 0</span>
             </div>
             <h4 id="sqQuestion" class="addon-q">Memuat soal...</h4>
@@ -293,30 +275,31 @@
           </div>
 
           <div id="sqWin" class="hidden addon-center">
-            <h3 id="sqWinTitle">🎉 Level Lulus!</h3>
+            <h3 id="sqWinTitle">Level Lulus!</h3>
             <p class="addon-note">Mantap! Level berikutnya sudah terbuka.</p>
             <div class="addon-score-big"><small>Skor kamu</small><strong id="sqWinScore">0</strong></div>
             <div class="addon-btn-col">
-              <button type="button" id="sqNextBtn" class="btn-3d btn-mint btn-sm"><span>▶️</span><span>Lanjut Level Berikutnya</span></button>
-              <button type="button" id="sqReplayWinBtn" class="btn-3d btn-yellow btn-sm"><span>🔄</span><span>Ulangi level</span></button>
-              <button type="button" id="sqWinMapBtn" class="tool">🗺️ Peta Level</button>
+              <button type="button" id="sqNextBtn" class="btn-3d btn-mint btn-sm"><span>Lanjut Level Berikutnya</span></button>
+              <button type="button" id="sqReplayWinBtn" class="btn-3d btn-yellow btn-sm"><span>Ulangi level</span></button>
+              <button type="button" id="sqWinMapBtn" class="tool">Peta Level</button>
             </div>
           </div>
 
           <div id="sqGameOver" class="hidden addon-center">
-            <h3>💔 Nyawa Habis!</h3>
+            <h3>Nyawa Habis!</h3>
             <p class="addon-note">Game over. Ulangi level ini untuk lanjut.</p>
             <div class="addon-score-big"><small>Skor terakhir</small><strong id="sqOverScore">0</strong></div>
             <div class="addon-btn-col">
-              <button type="button" id="sqRetryBtn" class="btn-3d btn-coral btn-sm"><span>🔄</span><span>Ulangi level</span></button>
-              <button type="button" id="sqOverMapBtn" class="tool">🗺️ Peta Level</button>
+              <button type="button" id="sqRetryBtn" class="btn-3d btn-coral btn-sm"><span>Ulangi level</span></button>
+              <button type="button" id="sqOverMapBtn" class="tool">Peta Level</button>
             </div>
           </div>
         </div>
       </div>
-
       <!-- ============ KUIS KILAT ============ -->
       <section class="scene" id="scene-quiz"><div class="scenery-yard"><div class="lawn-ground" style="top:620px"></div></div><div class="end-card" id="quizBox"></div></section>
+      <div class="toast hidden" id="toast"></div>
+
     </div>
 
     <aside class="demo-dock" aria-label="Pilih Adegan">
@@ -328,15 +311,15 @@
       <button type="button" class="demo-chip" data-go="5">Lv 5</button>
       <button type="button" class="demo-chip" data-go="6">Lv 6</button>
       <button type="button" class="demo-chip" data-go="7">Lv 7</button>
-      <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
       <button type="button" class="demo-chip" data-go="boss">Bos</button>
+      <button type="button" class="demo-chip" data-go="quiz">Kuis</button>
       <button type="button" class="demo-chip" data-go="reset">Reset</button>
     </aside>
   </main>
 
   <!-- Urutan file penting: gambar -> data -> logika game -> suara -->
   <script src="assets.js"></script>   <!-- gambar SVG yang disematkan -->
-  <script src="data.js"></script>     <!-- isi level, kuis, toko -->
+  <script src="data.js"></script>     <!-- isi level dan kuis -->
   <script src="game.js"></script>     <!-- logika game -->
   <script src="audio.js"></script>    <!-- musik & efek suara -->
   <script src="addon.js"></script>    <!-- login, peta level, kuis server & leaderboard -->

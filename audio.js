@@ -75,7 +75,6 @@ const EFEK = {
   post:  (t, v) => { hiss(t, 0.35, v * 0.8, "bandpass", 500, 4000, 1.2); glide("sine", 600, 1500, t, 0.25, v * 0.3); },   // kirim/posting
   stamp: (t, v) => { glide("sine", 180, 60, t, 0.18, v * 1.2); hiss(t, 0.08, v * 0.8, "lowpass", 1200, 300, 1); },   // watermark
   hint:  (t, v) => [88, 91, 95].forEach((m, i) => tone("sine", hz(m), t + i * 0.06, 0.25, v * 0.4)),       // petunjuk
-  buy:   (t, v) => [76, 83, 88].forEach((m, i) => tone("triangle", hz(m), t + i * 0.07, 0.2, v * 0.6)),    // beli di toko
   ring:  (t, v) => {                                                                                        // telepon berdering
     for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) tone("square", i % 2 ? 1180 : 880, t + k + i * 0.065, 0.06, v * 0.18);
   },

@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server/index.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "index.html", "style.css", "addon.css", "assets.js", "data.js",
+          "game.js", "audio.js", "addon.js", "music.mp3", "assets/**"
+        ]
+      }
+    }
+  ],
+  "routes": [{ "src": "/(.*)", "dest": "server/index.js" }]
+}

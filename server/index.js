@@ -61,19 +61,24 @@ app.use((req, res) => {
   return res.sendFile(path.join(ROOT_DIR, "index.html"));
 });
 
-app.listen(PORT, async () => {
-  console.log(`Server jalan di http://localhost:${PORT}`);
-  if (!process.env.DATABASE_URL) {
-    console.warn("[DB] DATABASE_URL belum terbaca. Cek file .env.");
-  } else {
-    try {
-      await pool.query("SELECT 1");
-      console.log("[DB] Database terhubung.");
-    } catch (err) {
-      console.error("[DB] Gagal terhubung:", err.message);
+// Di laptop server dijalankan biasa; di Vercel cukup app yang diekspor
+if (!process.env.VERCEL) {
+  app.listen(PORT, async () => {
+    console.log(`Server jalan di http://localhost:${PORT}`);
+    if (!process.env.DATABASE_URL) {
+      console.warn("[DB] DATABASE_URL belum terbaca. Cek file .env.");
+    } else {
+      try {
+        await pool.query("SELECT 1");
+        console.log("[DB] Database terhubung.");
+      } catch (err) {
+        console.error("[DB] Gagal terhubung:", err.message);
+      }
     }
-  }
-  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith("ganti_dengan")) {
-    console.warn("[AUTH] JWT_SECRET masih contoh. Ganti dengan teks acak yang panjang.");
-  }
-});
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith("ganti_dengan")) {
+      console.warn("[AUTH] JWT_SECRET masih contoh. Ganti dengan teks acak yang panjang.");
+    }
+  });
+}
+
+module.exports = app;

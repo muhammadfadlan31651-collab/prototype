@@ -3,28 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Awas Data! Game Edukasi </title>
+  <title>Awas Data! Game Edukasi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Special+Elite&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="addon.css" />
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <!-- Panggung desktop terang hangat -->
   <main class="desktop-stage">
     <div class="game-viewport" id="gameViewport" role="application" aria-label="Game Edukasi Awas Data">
-      <!-- Kilatan merah saat salah -->
       <div class="red-flash-layer" id="redFlash" aria-hidden="true"></div>
-      <!-- Lapisan confetti & bintang saat benar -->
       <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
-      <!-- HUD ringkas melayang di bagian atas -->
+      <!-- HUD atas -->
       <header class="top-hud">
-        <!-- 4 ikon perisai Skor Privasi -->
         <div class="shields-row" id="shieldsRow" aria-label="Skor Privasi 4 perisai">
           <button type="button" class="hud-btn hud-btn-in" id="btnLand" aria-label="Ganti tampilan"></button>
           <span class="shield-pip active" data-shield="0" aria-hidden="true">
@@ -55,7 +50,6 @@
 
         <div class="hud-right">
           <button type="button" class="skip-pill hud-btn" id="btnSkip" title="Lewati animasi" aria-label="Lewati animasi">»</button>
-          <!-- Tombol suara (teksnya diatur oleh audio.js) -->
           <button type="button" class="skip-pill hud-btn" id="btnMute"></button>
           <input type="range" id="volSlider" class="vol-slider" min="0" max="100" value="75" title="Atur volume" aria-label="Pengatur volume" />
           <button type="button" class="skip-pill hud-btn" id="btnReset" title="Mulai ulang" aria-label="Mulai ulang">↻</button>
@@ -65,9 +59,8 @@
         </div>
       </header>
 
-      <!-- ================= ADEGAN 0: PAKET DATANG (FULL-BLEED) ================= -->
+      <!-- ADEGAN 0: PAKET DATANG -->
       <section class="scene active" id="scene-0">
-        <!-- Latar depan rumah lengkap: langit, awan, matahari, atap, pintu, pagar, tanaman, jalan -->
         <div class="scenery-house" aria-hidden="true">
           <div class="sun-orb"></div>
           <div class="cloud cloud-1"></div>
@@ -94,12 +87,10 @@
           <div class="walkway-path"></div>
         </div>
 
-        <!-- Logo judul ceria mengambang di langit -->
         <div class="game-logo-banner">
           <span>AWAS DATA!</span>
         </div>
 
-        <!-- Maskot Pak Gembok menyapa singkat -->
         <div class="mascot-corner" id="mascot0">
           <div class="svg-rig mascot-rig" data-asset="assets/mascot-gembok.svg"></div>
           <div class="comic-bubble bubble-mascot">
@@ -107,30 +98,25 @@
           </div>
         </div>
 
-        <!-- Efek onomatope besar -->
         <div class="onomatopoeia ono-tok" id="onoTok" aria-hidden="true">TOK TOK!</div>
 
-        <!-- Gelembung bicara komik Kurir (maks 2 baris) -->
         <div class="comic-bubble bubble-kurir" id="bubbleKurir">
           <p id="textKurir"></p>
         </div>
 
-        <!-- Karakter besar ±45% tinggi layar -->
         <div class="actors-stage-0">
           <div class="svg-rig actor-kurir" id="rigKurir0" data-asset="assets/kurir-cartoon.svg"></div>
           <div class="svg-rig actor-rani expr-mode-happy rani-rig" id="rigRani0" data-asset="assets/rani-cartoon.svg"></div>
         </div>
 
-        <!-- Tombol 3D besar bulat di bawah -->
         <div class="bottom-controls center-btns">
           <button type="button" class="btn-3d btn-yellow" id="btnTerimaPaket">
-            
             <span>Terima Paket!</span>
           </button>
         </div>
       </section>
 
-            <!-- ============ ADEGAN LEVEL (Resi / Tiket & Chat / KTP) ============ -->
+      <!-- ADEGAN LEVEL DOKUMEN -->
       <section class="scene" id="scene-doc">
         <div class="scenery-yard" aria-hidden="true">
           <div class="sun-orb small-sun"></div><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div>
@@ -154,11 +140,10 @@
           <div id="eduBtns" class="edu-btns"><button class="tool" id="btnRev">Pembahasan</button><button class="tool" id="btnSpy">Sisi Penipu</button></div>
           <button type="button" class="btn-3d btn-yellow btn-sm" id="rcNext">Lanjut</button>
         </div>
-        <!-- Jendela kecil: kartu misi, Pembahasan, Sisi Penipu (isinya diisi oleh game.js) -->
         <div id="eduPanel" class="edu-panel hidden"><div id="eduBody"></div><button class="btn-3d btn-yellow btn-sm" id="eduClose" style="margin:8px auto 0;display:flex">Tutup</button></div>
       </section>
 
-      <!-- ============ LEVEL BOS: TELEPON PENIPU ============ -->
+      <!-- LEVEL BOS: TELEPON PENIPU -->
       <section class="scene" id="scene-boss">
         <div class="scenery-yard" aria-hidden="true"><div class="cloud cloud-1"></div><div class="cloud cloud-3"></div><div class="lawn-ground" style="top:560px"></div></div>
         <div class="level-tag">Level Bos · Telepon Penipu</div>
@@ -175,7 +160,7 @@
         </div>
       </section>
 
-      <!-- ============ LAYAR AKHIR ============ -->
+      <!-- LAYAR AKHIR -->
       <section class="scene" id="scene-end">
         <div class="scenery-yard" aria-hidden="true"><div class="lawn-ground" style="top:620px"></div></div>
         <div class="end-card">
@@ -190,7 +175,7 @@
         </div>
       </section>
 
-      <!-- ============ LAYAR MASUK & DAFTAR (USERNAME SAJA) ============ -->
+      <!-- LAYAR MASUK & DAFTAR -->
       <div class="shop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <div class="shop-card addon-card">
           <div id="authPanel">
@@ -213,7 +198,7 @@
         </div>
       </div>
 
-      <!-- ============ PETA LEVEL & LEADERBOARD (TAMBAHAN) ============ -->
+      <!-- PETA LEVEL & LEADERBOARD -->
       <div class="shop hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapGreeting">
         <div class="shop-card addon-card addon-map-card">
           <div class="addon-header">
@@ -258,7 +243,7 @@
         </div>
       </div>
 
-      <!-- ============ KUIS SERVER & GAME OVER (TAMBAHAN) ============ -->
+      <!-- KUIS SERVER & GAME OVER -->
       <div class="shop hidden" id="serverQuizModal" role="dialog" aria-modal="true">
         <div class="shop-card addon-card addon-quiz-card">
           <div id="sqPlaying">
@@ -296,10 +281,10 @@
           </div>
         </div>
       </div>
-      <!-- ============ KUIS KILAT ============ -->
+
+      <!-- KUIS KILAT -->
       <section class="scene" id="scene-quiz"><div class="scenery-yard"><div class="lawn-ground" style="top:620px"></div></div><div class="end-card" id="quizBox"></div></section>
       <div class="toast hidden" id="toast"></div>
-
     </div>
 
     <aside class="demo-dock" aria-label="Pilih Adegan">
@@ -317,11 +302,11 @@
     </aside>
   </main>
 
-  <!-- Urutan file penting: gambar -> data -> logika game -> suara -->
-  <script src="assets.js"></script>   <!-- gambar SVG yang disematkan -->
-  <script src="data.js"></script>     <!-- isi level dan kuis -->
-  <script src="game.js"></script>     <!-- logika game -->
-  <script src="audio.js"></script>    <!-- musik & efek suara -->
-  <script src="addon.js"></script>    <!-- login, peta level, kuis server & leaderboard -->
+  <script src="/js/assets.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/game.js"></script>
+  <script src="/js/addon.js"></script>
 </body>
 </html>

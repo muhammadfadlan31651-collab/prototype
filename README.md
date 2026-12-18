@@ -1,39 +1,74 @@
 # Awas Data! + Kuis Pintar (Express & PostgreSQL)
 
-Game edukasi **Awas Data!** dengan tambahan login username saja, peta level, kuis server, pengatur volume, tombol landscape/portrait di atas, dan leaderboard PostgreSQL, tanpa sistem koin maupun toko gaya.
+Game edukasi **Awas Data!** dengan login username saja, peta level, kuis server, pengatur volume, tombol landscape/portrait, dan leaderboard PostgreSQL.
 
-## Cara Menjalankan
+## Struktur Folder
 
-1. **Buat database PostgreSQL**
-   ```sql
-   CREATE DATABASE kuis_edukasi;
-   ```
-2. **Jalankan `schema.sql` dan `seed.sql`**
-   ```bash
-   psql -U postgres -d kuis_edukasi -f schema.sql
-   psql -U postgres -d kuis_edukasi -f seed.sql
-   ```
-3. **Atur file `.env`**
+```text
+/
+├── frontend/
+│   ├── index.html          # Halaman utama game & modal
+│   ├── css/
+│   │   └── style.css       # Gabungan gaya game, layout landscape, & modal
+│   ├── js/
+│   │   ├── assets.js       # Aset SVG karakter & maskot
+│   │   ├── data.js         # Konten level dokumen & soal kuis kilat
+│   │   ├── api.js          # Helper pemanggilan API & token JWT (/api/...)
+│   │   ├── audio.js        # Musik latar & efek suara WebAudio
+│   │   ├── game.js         # Logika game cerita Awas Data!
+│   │   └── addon.js        # Login username, peta level, kuis server, & leaderboard
+│   └── assets/
+│       ├── music.mp3
+│       ├── kurir-cartoon.svg
+│       ├── mascot-gembok.svg
+│       └── rani-cartoon.svg
+├── backend/
+│   ├── index.js            # Entry point Express (lokal & serverless Vercel)
+│   ├── db/
+│   │   └── pool.js         # Connection pool PostgreSQL (Supabase Transaction pooler)
+│   ├── middleware/
+│   │   ├── auth.js         # Pembuatan & verifikasi token JWT
+│   │   ├── errorHandler.js # Penanganan error terpusat & asyncHandler
+│   │   └── validate.js     # Validasi input request
+│   └── routes/
+│       ├── auth.js         # POST /api/auth/register & /api/auth/login
+│       ├── quiz.js         # GET /api/progress, /api/levels/:level/questions, POST /api/quiz/answer, /api/sessions
+│       └── leaderboard.js  # GET /api/leaderboard (top 10, filter level)
+├── database/
+│   ├── schema.sql          # Skema tabel PostgreSQL
+│   └── seed.sql            # 15 soal awal (3 level x 5 soal)
+├── package.json
+├── vercel.json
+├── .env.example
+└── README.md
+```
+
+## Menjalankan Secara Lokal
+
+1. **Siapkan database PostgreSQL / Supabase**
+   Jalankan [database/schema.sql](database/schema.sql) lalu [database/seed.sql](database/seed.sql) di database tujuan.
+2. **Atur file `.env`**
    Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL` dan `JWT_SECRET`.
-4. **Install dependency dan jalankan server**
+3. **Install dependency dan jalankan server**
    ```bash
    npm install
    npm start
    ```
-5. Buka `http://localhost:3000` di browser.
+4. Buka `http://localhost:3000` di browser.
 
-## Penjelasan File
+## Variabel Environment di Vercel
 
-- **Frontend:**
-  - `index.html`, `style.css`, `assets.js`, `data.js`, `game.js`, `audio.js`, `music.mp3`, `assets/` — Game utama Awas Data! (tanpa koin & toko gaya, tombol landscape/portrait di atas, pengatur volume).
-  - `addon.css`, `addon.js` — Layar Masuk/Daftar (username saja), Peta Level, Kuis Server, dan Leaderboard Top 10.
-- **Backend & Database:**
-  - `schema.sql` — Tabel `users` (username unik), `login_history`, `progress`, `sessions`, `questions`, foreign key, dan index (`user_id`, `skor`).
-  - `seed.sql` — 15 soal contoh (5 soal × 3 level) yang mudah diganti.
-  - `.env.example` — Contoh `PORT`, `DATABASE_URL`, dan `JWT_SECRET`.
-  - `server/index.js` — Server Express yang menyajikan game dan API.
-  - `server/db/pool.js` — Connection pool PostgreSQL (`pg`).
-  - `server/middleware/auth.js` — Verifikasi token JWT.
-  - `server/routes/auth.js` — Endpoint daftar dan masuk pakai username saja.
-  - `server/routes/quiz.js` — Endpoint progres, soal tanpa kunci, pemeriksaan jawaban & skor di server, serta simpan sesi.
-  - `server/routes/leaderboard.js` — Endpoint top 10 skor tertinggi dengan filter per level.
+Atur environment variables berikut di **Project Settings → Environment Variables** Vercel:
+
+- `DATABASE_URL` — Connection string **Transaction pooler** Supabase (port `6543`).
+- `JWT_SECRET` — String acak yang panjang dan rahasia untuk tanda tangan JWT.
+
+> Jangan pernah mengunggah `.env` ke repository.
+
+## Cara Deploy Ulang ke Vercel
+
+1. Pastikan perubahan sudah di-commit dan push ke branch repository yang terhubung dengan Vercel, atau jalankan Vercel CLI dari folder utama:
+   ```bash
+   npx vercel --prod
+   ```
+2. `vercel.json` otomatis mem-build `backend/index.js` dengan `@vercel/node`, menyertakan folder `frontend/**`, dan mengarahkan semua route ke backend.
